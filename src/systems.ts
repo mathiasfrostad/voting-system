@@ -2,7 +2,6 @@
  * A single player in a voting system
  *
  * INVARIANTS:
- * - name is unique to this player
  * - weight >= 0
  */
 type Player = {
@@ -15,11 +14,13 @@ type Player = {
  *
  * Each player has a name and voting weight
  * non-weighted voting systems are actually a subset of weighted voting systems in which all players have equal weight
- *
- * e.g. {}
+ * voting systems without a quorum do not exist
+ * if quorum = 0 then the decision is based on the preferences of whoever decides to vote
+ * if quorum = totalVotes then all players must be present for a vote to pass
  *
  * INVARIANTS:
- * - quota is >= total_votes / 2
+ * - the name of each player is unique
+ * - total votes >= quota is > total_votes / 2 
  * - quorum <= total_votes
  * - weight % 1 === 0 && weight > 0
  * - total_votes = the total votes of all players, must be positive
