@@ -1,4 +1,5 @@
 import {Result, Option, ok, err} from "./result";
+
 /**
  * A single player in a voting system
  *
@@ -106,11 +107,9 @@ export type VoteResult = {
 /**
  * Creates a new Player while holding the Player invariant
  *
- * @param {string} name the starting balance
- * @param {number} weight the starting balance
- * @returns {Result<BankAccount, string>} ok: true with a new account
- * satisfying the invariant, or ok: false with "Account balance must not
- * be negative" when balance < 0
+ * @param {string} name the Player's name
+ * @param {number} weight the Player's voting weight
+ * @returns {Result<Player, string>} ok: true when weight > 0 or ok: false when weight <= 0
  */
 export function makePlayer(name: string, weight: number): Result<Player, string> {
     if (weight <= 0){
