@@ -1,4 +1,4 @@
-import {Result, Option, ok, err} from "./result";
+import { err, Option, ok, Result } from "./result";
 
 /**
  * A single player in a voting system
@@ -6,7 +6,8 @@ import {Result, Option, ok, err} from "./result";
  * INVARIANTS:
  * - weight % 1 === 0 && weight > 0
  */
-type Player = {
+export type Player = {
+    id: number
 	name: string;
 	weight: number;
 };
@@ -23,14 +24,14 @@ type Player = {
  * INVARIANTS:
  * - a voting system must contain at least one player
  * - the name of each player is unique
- * - total votes >= quota > total_votes / 2 
+ * - total votes >= quota > total_votes / 2
  * - 0 <= quorum <= total_votes
  * - quota and quorum are whole numbers
  * - total_votes = the total votes of all players, must be positive and non-zero
  */
-type VotingSystem = {
-    players: Map<string, Player>; // string is player name, maps to the Player object
-    totalVotes: number;
+export type VotingSystem = {
+	players: Map<string, Player>; // string is player name, maps to the Player object
+	totalVotes: number;
 	quota: number;
 	quorum: number;
 };
@@ -40,15 +41,15 @@ type VotingSystem = {
  *
  * @param {string} name the Player's name
  * @param {number} weight the Player's voting weight
- * 
+ *
  * @returns {Result<Player, string>} ok: true when weight > 0 or ok: false when weight <= 0
  */
 export function makePlayer(name: string, weight: number): Result<Player, string> {
-    if (weight <= 0){
-        return err("A Player's weight must be > 0");
-    }
-    return ok({name: name, weight: weight});
-};
+	if (weight <= 0) {
+		return err("A Player's weight must be > 0");
+	}
+	return ok({ name: name, weight: weight });
+}
 
 /**
  * Creates a new Voting System while holding the invariants, trusts that Players are valid
@@ -56,43 +57,44 @@ export function makePlayer(name: string, weight: number): Result<Player, string>
  * @param {Player[]} players the players to add to this system
  * @param {number | undefined} quota the quota of the voting system, defaults to just above 50% of total votes
  * @param {number | undefined} quorum the quorum of the voting system, defaults to 0
- * 
+ *
  * @returns {Result<Player, string>} ok: true when invariants are held or ok: false when they are broken
  */
-export function makeVotingSystem(playersArray: Player[], quota?: number, quorum?: number): Result<VotingSystem, string> {
-    if (playersArray.length <= 0) {
-        return err("A VotingSystem must contain at least 1 Player");
-    }
-    let totalVotes: number = 0;
-    const playersMap: Map<string, Player> = new Map();
-    for (const player of playersArray) {
-        if (playersMap.has(player.name)) {
-            return err("A VotingSystem must not contain duplicate Player names");
-        }
-        playersMap.set(player.name, player)
-    }
+export function makeVotingSystem(
+	playersArray: Player[],
+	quota?: number,
+	quorum?: number,
+): Result<VotingSystem, string> {
+	if (playersArray.length <= 0) {
+		return err("A VotingSystem must contain at least 1 Player");
+	}
+	const totalVotes: number = 0;
+	const playersMap: Map<string, Player> = new Map();
+	for (const player of playersArray) {
+		if (playersMap.has(player.name)) {
+			return err("A VotingSystem must not contain duplicate Player names");
+		}
+		playersMap.set(player.name, player);
+	}
 
-    if (quota === undefined) {
-        quota = Math.floor(totalVotes/2) + 1;
-    } else if (quota % 1 !== 0 || quota > totalVotes || quota <= Math.floor(totalVotes/2)) {
-        return err("Quota must be a whole number, less than the total votes, and more than half of the total votes");
-    }
+	if (quota === undefined) {
+		quota = Math.floor(totalVotes / 2) + 1;
+	} else if (quota % 1 !== 0 || quota > totalVotes || quota <= Math.floor(totalVotes / 2)) {
+		return err("Quota must be a whole number, less than the total votes, and more than half of the total votes");
+	}
 
-    if (quorum === undefined) {
-        quorum = 0;
-    } else if (quorum % 1 !== 0 || quorum > totalVotes || quorum < 0) {
-        return err("Quorum must be a whole number, from 0 up to the total votes of the system");
-    }
+	if (quorum === undefined) {
+		quorum = 0;
+	} else if (quorum % 1 !== 0 || quorum > totalVotes || quorum < 0) {
+		return err("Quorum must be a whole number, from 0 up to the total votes of the system");
+	}
 
-    return ok({players: playersMap, totalVotes: totalVotes, quota: quota, quorum: quorum});
-};
-
-
-
-
-type choice = {
-    // what should I put here?
+	return ok({ players: playersMap, totalVotes: totalVotes, quota: quota, quorum: quorum });
 }
+
+type Choice = {
+	// what should I put here?
+};
 
 /**
  * A voting system composed of players

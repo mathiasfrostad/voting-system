@@ -1,15 +1,14 @@
 # Voting Systems
 
 ## Description
-
 This application will allow users to create different voting systems, and test them by running "elections" with different methods. It will also allow them to see different attributes of the voting systems that they make, like a given player's percentage share of the total votes, Banzhaf power index, or Shapely-Shubik power index. These kinds of calculations and simulations are very tedious to do my hand, and so a voting system tool like this would speed things up significantly. The item is a player, and the collection is the voting system.
 
-I imagine this will only be useful to power systems nerds, or people trying to learn more about voting systems. It could also be used as a way to make a decision in a group, for example if you are trying to decide what movie to watch with your roomates. But mainly this will be to explore how different voting methods compare to eachother given different configurations of players and their preferences.
+I imagine this will only be useful to power systems nerds, or people trying to learn more about voting systems. It could also be used as a way to make a decision in a group, for example if you are trying to decide what movie to watch with your roommates. But mainly this will be to explore how different voting methods compare to eachother given different configurations of players and their preferences.
 
-## User Interview: Student
-TODO:
-- What have I learned?
-- What have I changed
+## User Interview: Club Exec
+I interviewed a club exec to talk about how they might use my voting tool, and what they might expect in terms of functionality and features. They thought that it might be useful in certain cases, but pointed out that my application has no anonymous voting features, so the scope is restricted to running votes in which people are comfortable with their name and preferences being shared with the club leadership.
+
+They also brought up questions about how voters would be identified. I said that each voter would have a unique name, and that this is how they would be identified within a voting system. However, the club exec pointed out that UBC is big, and their club is large too, and so two people might share the same first and last name, creating an error. So I decided to take a page out of UBC's book and assign everyone a unique id number instead of just using their name. The Player type will still have a name field, but it will not be checked for uniqueness by the code.
 
 ## User Stories
 ### Story 1: Making a voting system (adding, removing, or changing items)
