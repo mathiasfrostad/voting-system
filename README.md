@@ -5,6 +5,14 @@ This application will allow users to create different voting systems, and test t
 
 I imagine this will only be useful to power systems nerds, or people trying to learn more about voting systems. It could also be used as a way to make a decision in a group, for example if you are trying to decide what movie to watch with your roommates. But mainly this will be to explore how different voting methods compare to eachother given different configurations of players and their preferences.
 
+## Scope Reduction
+Due to limitations of the timeframe, I have needed to reduce scope in the following ways:
+- Only voting method is plurality, no ranked options yet, only first choice is considered
+- There will only be one winner for now, multi winner systems are out of scope
+- No power indices will be computed for now, only percentage share of voting power
+- Only the isDictator method will be implemented
+
+If you are grading this now it means I did not have time to modify my user stories accordingly.
 ## User Interview: Club Exec
 I interviewed a club exec to talk about how they might use my voting tool, and what they might expect in terms of functionality and features. They thought that it might be useful in certain cases, but pointed out that my application has no anonymous voting features, so the scope is restricted to running votes in which people are comfortable with their name and preferences being shared with the club leadership.
 

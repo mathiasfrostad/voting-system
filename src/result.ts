@@ -22,3 +22,13 @@ export function ok<T>(value: T): Result<T, never> {
 export function err<E>(error: E): Result<never, E> {
 	return { ok: false, error: error };
 }
+
+/**
+ * Error wrapper.
+ */
+export function unwrap<T, E>(result: Result<T, E>): T {
+	if (result.ok === false) {
+		throw new Error("Result is not ok!")
+	}
+	return result.value;
+}

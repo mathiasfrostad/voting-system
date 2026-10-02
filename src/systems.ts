@@ -107,10 +107,10 @@ type Choice = {
  * INVARIANTS:
  * - quota is >= total_votes / 2
  */
-type PreferenceSheet = {
-	player: Player;
-	choices: Map<string, number>;
-};
+// type PreferenceSheet = {
+// 	player: Player;
+// 	choices: Map<string, number>;
+// };
 
 /**
  * A voting system composed of players
@@ -123,10 +123,10 @@ type PreferenceSheet = {
  * INVARIANTS:
  * - quota is >= total_votes / 2
  */
-type PreferenceTable = {
-	system: VotingSystem;
-	list: PreferenceSheet[];
-};
+// type PreferenceTable = {
+// 	system: VotingSystem;
+// 	list: PreferenceSheet[];
+// };
 
 /**
  * A voting system composed of players
@@ -139,12 +139,12 @@ type PreferenceTable = {
  * INVARIANTS:
  * - quota is >= total_votes / 2
  */
-export type VoteResult = {
-	ok: boolean;
-	system: VotingSystem;
-	table: PreferenceTable;
-	value: Map<string, number>;
-};
+// export type VoteResult = {
+// 	ok: boolean;
+// 	system: VotingSystem;
+// 	table: PreferenceTable;
+// 	value: Map<string, number>;
+// };
 
 // calcualte nominal vote shares
 
