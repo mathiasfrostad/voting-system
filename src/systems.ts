@@ -15,7 +15,7 @@ export type Player = {
 /**
  * A voting system composed of players
  *
- * Each player has a name and voting weight
+ * Each player has a name, id, and voting weight
  * non-weighted voting systems are actually a subset of weighted voting systems in which all players have equal weight
  * voting systems without a quorum do not exist
  * if quorum = 0 then the decision is based on the preferences of whoever decides to vote
@@ -23,14 +23,14 @@ export type Player = {
  *
  * INVARIANTS:
  * - a voting system must contain at least one player
- * - the name of each player is unique
+ * - the id of each player is unique
  * - total votes >= quota > total_votes / 2
  * - 0 <= quorum <= total_votes
  * - quota and quorum are whole numbers
  * - total_votes = the total votes of all players, must be positive and non-zero
  */
 export type VotingSystem = {
-	players: Map<string, Player>; // string is player name, maps to the Player object
+	players: Map<number, Player>; // number is player id, maps to the Player object
 	totalVotes: number;
 	quota: number;
 	quorum: number;
@@ -39,20 +39,21 @@ export type VotingSystem = {
 /**
  * Creates a new Player while holding the Player invariant
  *
+ * @param {number} id the Player's unique id
  * @param {string} name the Player's name
  * @param {number} weight the Player's voting weight
  *
  * @returns {Result<Player, string>} ok: true when weight > 0 or ok: false when weight <= 0
  */
-export function makePlayer(name: string, weight: number): Result<Player, string> {
+export function makePlayer(id: number, name: string, weight: number): Result<Player, string> {
 	if (weight <= 0) {
 		return err("A Player's weight must be > 0");
 	}
-	return ok({ name: name, weight: weight });
+	return ok({ id: id, name: name, weight: weight });
 }
 
 /**
- * Creates a new Voting System while holding the invariants, trusts that Players are valid
+ * Creates a new Voting System while holding the invariants, trusts that Players weights are valid
  *
  * @param {Player[]} players the players to add to this system
  * @param {number | undefined} quota the quota of the voting system, defaults to just above 50% of total votes
@@ -69,12 +70,12 @@ export function makeVotingSystem(
 		return err("A VotingSystem must contain at least 1 Player");
 	}
 	const totalVotes: number = 0;
-	const playersMap: Map<string, Player> = new Map();
+	const playersMap: Map<number, Player> = new Map();
 	for (const player of playersArray) {
-		if (playersMap.has(player.name)) {
-			return err("A VotingSystem must not contain duplicate Player names");
+		if (playersMap.has(player.id)) {
+			return err("A VotingSystem must not contain duplicate Player ids");
 		}
-		playersMap.set(player.name, player);
+		playersMap.set(player.id, player);
 	}
 
 	if (quota === undefined) {
@@ -92,8 +93,48 @@ export function makeVotingSystem(
 	return ok({ players: playersMap, totalVotes: totalVotes, quota: quota, quorum: quorum });
 }
 
-type Choice = {
-	// what should I put here?
+/**
+ * modifies a VotingSystem in place while holding the invariants
+ * adds a player to the given system
+ * trusts that Players weights are valid
+ *
+ * @param {Player} players the players to add to this system
+ * @param {VotingSystem} quota the quota of the voting system, defaults to just above 50% of total votes
+ *
+ * @returns {Result<Player, string>} ok: true when invariants are held or ok: false when they are broken
+ */
+export function addPlayer(toAdd: Player, votingSystem: VotingSystem): void {
+
+}
+
+/**
+ * One player's choice
+ * options are ranked by the index in the ordered array
+ * e.g. which fruit is best? 
+ * ['apple', 'banana', 'orange',]
+ * 1st, 2nd, 3rd
+ */
+type Choice = string[];
+
+
+type Choices = Map<Player['id'], Choice>; 
+
+
+/**
+ * A voting system composed of players
+ *
+ * UNDECIDED:
+ * Are they allowed to leave something blank? Or rank equally (i.e. a tie)?
+ * I think this depends on our implimentations of the voteing sytems
+ *
+ *
+ * INVARIANTS:
+ * - quota is >= total_votes / 2
+ */
+export type VoteResult = {
+	ok: boolean;
+	system: VotingSystem;
+    winner: string;
 };
 
 /**
@@ -126,24 +167,6 @@ type Choice = {
 // type PreferenceTable = {
 // 	system: VotingSystem;
 // 	list: PreferenceSheet[];
-// };
-
-/**
- * A voting system composed of players
- *
- * UNDECIDED:
- * Are they allowed to leave something blank? Or rank equally (i.e. a tie)?
- * I think this depends on our implimentations of the voteing sytems
- *
- *
- * INVARIANTS:
- * - quota is >= total_votes / 2
- */
-// export type VoteResult = {
-// 	ok: boolean;
-// 	system: VotingSystem;
-// 	table: PreferenceTable;
-// 	value: Map<string, number>;
 // };
 
 // calcualte nominal vote shares
