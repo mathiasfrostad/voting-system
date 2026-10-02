@@ -66,13 +66,16 @@ export function makeVotingSystem(playersArray: Player[], quota?: number, quorum?
     let totalVotes: number = 0;
     const playersMap: Map<string, Player> = new Map();
     for (const player of playersArray) {
-        
+        if (playersMap.has(player.name)) {
+            return err("A VotingSystem must not contain duplicate Player names");
+        }
+        playersMap.set(player.name, player)
     }
 
     if (quota === undefined) {
         quota = Math.floor(totalVotes/2) + 1;
     } else if (quota % 1 !== 0 || quota > totalVotes || quota <= Math.floor(totalVotes/2)) {
-        return err("Quota must be a whole number, less than and more than half of the total votes of the system");
+        return err("Quota must be a whole number, less than the total votes, and more than half of the total votes");
     }
 
     if (quorum === undefined) {
