@@ -1,8 +1,9 @@
+import {Result, Option, ok, err} from "./result";
 /**
  * A single player in a voting system
  *
  * INVARIANTS:
- * - weight >= 0
+ * - weight > 0
  */
 type Player = {
 	name: string;
@@ -19,6 +20,7 @@ type Player = {
  * if quorum = totalVotes then all players must be present for a vote to pass
  *
  * INVARIANTS:
+ * - a voting system must contain at least one player
  * - the name of each player is unique
  * - total votes >= quota is > total_votes / 2 
  * - quorum <= total_votes
@@ -75,7 +77,7 @@ type PreferenceTable = {
  * INVARIANTS:
  * - quota is >= total_votes / 2
  */
-export type Result = {
+export type VoteResult = {
 	ok: boolean;
 	system: WeightedVotingSystem;
 	table: PreferenceTable;
@@ -99,3 +101,20 @@ export type Result = {
 // preference table of all players preferences of all options
 // type of voting system to be used (e.g. condorcet, borda, fptp, IRV, etc.)
 // so really this will just be a routing function to all those other voting method functions
+
+
+/**
+ * Creates a new Player while holding the Player invariant
+ *
+ * @param {string} name the starting balance
+ * @param {number} weight the starting balance
+ * @returns {Result<BankAccount, string>} ok: true with a new account
+ * satisfying the invariant, or ok: false with "Account balance must not
+ * be negative" when balance < 0
+ */
+export function makePlayer(name: string, weight: number): Result<Player, string> {
+    if (weight <= 0){
+        return err("A Player's weight must be > 0");
+    }
+    return ok({name: name, weight: weight});
+};
