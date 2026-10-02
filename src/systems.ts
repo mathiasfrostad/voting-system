@@ -35,6 +35,10 @@ type WeightedVotingSystem = {
 	totalVotes: number;
 };
 
+type choice = {
+    // what should I put here?
+}
+
 /**
  * A voting system composed of players
  *

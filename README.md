@@ -7,6 +7,7 @@ This application will allow users to create different voting systems, and test t
 I imagine this will only be useful to power systems nerds, or people trying to learn more about voting systems. It could also be used as a way to make a decision in a group, for example if you are trying to decide what movie to watch with your roomates. But mainly this will be to explore how different voting methods compare to eachother given different configurations of players and their preferences.
 
 ## User Interview: Student
+TODO:
 - What have I learned?
 - What have I changed
 
@@ -50,13 +51,14 @@ I imagine this will only be useful to power systems nerds, or people trying to l
 #### Statement:
 >As a club exec, I want to be able to run a fair and customizable vote among the other execs, so that we can come to a decision based on our preference sheets and desired voting method.
 #### Success Criteria:
-- Given I want to run an election, 
-- player  not listed in preference table sends a warning
-- player missing a preference choice sends a warning (maybe???)
+- Given I want to run an election, when I choose to do so, then a winner is selected
+- Given I want to run a vote, when I choose to do so, then I can select from at least 2 different methods
+- Given I want to run an election, when I submit a preference table without all players listed, then I receive a warning about this, but the vote continues if possible
+- Given I want to run an election, when I submit a preference sheet that is incomplete, then I receive a warning about this, but the vote continues if possible
 #### Error Criteria:
-- not enough votes to meet quorum
-- Player has a preference not listed as a valid choice
-- Player not in the given voting system listed in the preference table ???
+- Given I want to run a vote, when I submit a preference table that does not meet quorum, then an error is reported and the vote cannot be held
+- Given I want to run a vote, when I submit a preference sheet that includes an option not listed, then an error is reported and the vote cannot be held
+- Given I want to run a vote, when I submit a preference table that includes a Player not present in the system, then an error is reported and the vote cannot be held
 
 ### Project Specification
 
