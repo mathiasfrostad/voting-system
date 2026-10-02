@@ -4,7 +4,7 @@ import {Result, Option, ok, err} from "./result";
  * A single player in a voting system
  *
  * INVARIANTS:
- * - weight > 0
+ * - weight % 1 === 0 && weight > 0
  */
 type Player = {
 	name: string;
@@ -24,9 +24,9 @@ type Player = {
  * - a voting system must contain at least one player
  * - the name of each player is unique
  * - total votes >= quota is > total_votes / 2 
- * - quorum <= total_votes
+ * - 0 <= quorum <= total_votes
  * - weight % 1 === 0 && weight > 0
- * - total_votes = the total votes of all players, must be positive
+ * - total_votes = the total votes of all players, must be positive and non-zero
  */
 type WeightedVotingSystem = {
 	quota: number;
