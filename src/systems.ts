@@ -97,14 +97,49 @@ export function makeVotingSystem(
  * modifies a VotingSystem in place while holding the invariants
  * adds a player to the given system
  * trusts that Players weights are valid
+ * updates the voting system's totalVotes property
+ * 
  *
  * @param {Player} players the players to add to this system
- * @param {VotingSystem} quota the quota of the voting system, defaults to just above 50% of total votes
+ * @param {VotingSystem} votingSystem the voting system to add the player to
  *
- * @returns {Result<Player, string>} ok: true when invariants are held or ok: false when they are broken
+ * @returns {Result<void, string>} ok: true when invariants are held or ok: false when they are broken
  */
-export function addPlayer(toAdd: Player, votingSystem: VotingSystem): void {
+export function addPlayer(toAdd: Player, votingSystem: VotingSystem, newQuota?: number, newQuorum?: number): Result<void, string> {
+    return err('not implemented');
+}
 
+/**
+ * modifies a VotingSystem in place while holding the invariants
+ * changes a player's weight or name in the given system
+ * trusts that Players weights are valid
+ * updates the voting system's totalVotes property
+ * 
+ * 
+ *
+ * @param {Player} players the players to add to this system
+ * @param {VotingSystem} votingSystem the voting system to add the player to
+ *
+ * @returns {Result<void, string>} ok: true when invariants are held or ok: false when they are broken
+ */
+export function changePlayer(toChange: Player['id'], votingSystem: VotingSystem, newName?: string, newWeight?: number, newQuota?: number, newQuorum?: number): Result<void, string> {
+    return err('not implemented');
+}
+
+/**
+ * modifies a VotingSystem in place while holding the invariants
+ * removes a player to the given system
+ * trusts that Players weights are valid
+ * updates the voting system's totalVotes property
+ * 
+ *
+ * @param {Player} players the players to add to this system
+ * @param {VotingSystem} votingSystem the voting system to add the player to
+ *
+ * @returns {Result<void, string>} ok: true when invariants are held or ok: false when they are broken
+ */
+export function removePlayer(toRemove: Player['id'], votingSystem: VotingSystem, newQuota?: number, newQuorum?: number): Result<void, string> {
+    return err('not implemented');
 }
 
 /**
@@ -116,26 +151,10 @@ export function addPlayer(toAdd: Player, votingSystem: VotingSystem): void {
  */
 type Choice = string[];
 
-
+// finish this JSdoc style
 type Choices = Map<Player['id'], Choice>; 
 
 
-/**
- * A voting system composed of players
- *
- * UNDECIDED:
- * Are they allowed to leave something blank? Or rank equally (i.e. a tie)?
- * I think this depends on our implimentations of the voteing sytems
- *
- *
- * INVARIANTS:
- * - quota is >= total_votes / 2
- */
-export type VoteResult = {
-	ok: boolean;
-	system: VotingSystem;
-    winner: string;
-};
 
 /**
  * A voting system composed of players
