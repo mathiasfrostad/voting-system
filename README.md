@@ -1,71 +1,89 @@
 # Voting Systems
 
 ## Description
-This application will allow users to create different voting systems, and test them by running "elections" with different methods. It will also allow them to see different attributes of the voting systems that they make, like a given player's percentage share of the total votes, Banzhaf power index, or Shapely-Shubik power index. These kinds of calculations and simulations are very tedious to do my hand, and so a voting system tool like this would speed things up significantly. The item is a player, and the collection is the voting system.
+This application will allow users to create different voting systems, and test them by running "elections". It will also allow them to see different attributes of the voting systems that they make, like a given player's percentage share of the total votes. These kinds of calculations and simulations are very tedious to do my hand, and so a voting system tool like this would speed things up significantly. The item is a player, and the collection is the voting system.
 
 I imagine this will only be useful to power systems nerds, or people trying to learn more about voting systems. It could also be used as a way to make a decision in a group, for example if you are trying to decide what movie to watch with your roommates. But mainly this will be to explore how different voting methods compare to eachother given different configurations of players and their preferences.
 
-## Scope Reduction
-Due to limitations of the timeframe, I have needed to reduce scope in the following ways:
-- Only voting method is plurality, no ranked options yet, only first choice is considered
-- There will only be one winner for now, multi winner systems are out of scope
-- No power indices will be computed for now, only percentage share of voting power
-- Only the isDictator method will be implemented
-
-If you are grading this now it means I did not have time to modify my user stories accordingly.
 ## User Interview: Club Exec
 I interviewed a club exec to talk about how they might use my voting tool, and what they might expect in terms of functionality and features. They thought that it might be useful in certain cases, but pointed out that my application has no anonymous voting features, so the scope is restricted to running votes in which people are comfortable with their name and preferences being shared with the club leadership.
 
 They also brought up questions about how voters would be identified. I said that each voter would have a unique name, and that this is how they would be identified within a voting system. However, the club exec pointed out that UBC is big, and their club is large too, and so two people might share the same first and last name, creating an error. So I decided to take a page out of UBC's book and assign everyone a unique id number instead of just using their name. The Player type will still have a name field, but it will not be checked for uniqueness by the code.
 
 ## User Stories
-### Story 1: Making a voting system (adding, removing, or changing items)
-#### Statement:
->As a voting systems nerd who wants to tinker with this voting system tool, I want to make voting systems, make players, and add/remove/change those players from/in those voting systems, so that I can make any system I want with any configuration I want.
-#### Success Criteria:
-- Given I want to make a Player, when I make a player, then a valid Player is made
-- Given I want to make a Voting System, when I make it with at least one Player, then a valid Voting System is made with default values, or the ones that the I specified
-- Given I want to change a Player's weight or name, when I change a Player's weight or name, then the Player's weight or name is changed
--  Given I want to change a Voting System's attributes, when I change a Voting System's attributes, then the Voting System's attributes are changed
-#### Error Criteria:
-- Given a negative voting weight, when I try to create a new Player, then an error is reported and no Player is created
-- Given no Players, when I try to create a new voting system, then an error is reported because a voting system must contain at least 1 Player
-- Given a voting system full of players, when I try to add a new player with the same name as an existing Player in the system, then an error is reported
-- Given a voting system full of players, when I try to change the quota to less than or equal to half the total votes, or more than the total votes, then an error is reported
-- Given I want to change a Player's weight or name in a Voting System, when I change a Player's weight to an invalid value or name to an already existing name in that system, then an error is reported and no change is made
+### Story 1: Create and edit a voting system (adding, removing, or changing items)
 
-// changing the items does not break the invariants of either the items or the collection
+#### Statement
 
-### Story 2: Player and voting system attributes (viewing the items)
-#### Statement:
-> As a student, I want to be able to see the name and voting weight of each player in a voting system as well as the quota, quorum, and total votes in a voting system, so that I can use this tool to learn about voting theory.
-#### Success Criteria:
-- Given a valid Player, when I ask what its name and weight are, then I get its name and weight
-- Given a  valid Voting System, when I ask what one of its attributes are, then I get that attribute (e.g. quorum or quota or all the players)
-#### Error Criteria:
-- Given a Player name not present in a Voting System, when I ask for that player from the voting system, an error is reported and no player is returned
+> As a voting systems nerd, I want to create voting systems and players and add, remove, or change players and system settings, so that I can build any configuration I want to tinker with.
 
-### Story 3: Player attributes within the context of a voting system
-#### Statement:
->As a voting systems nerd, I want to be able to calculate power indices and other properties of each player in any given voting system, so that I don't have to compute those values by hand.
-#### Success Criteria:
-- Given I want to see if a Player is a dummy/dictator/(has veto power) or one of their power indices, when I ask for that value, then it is returned
-- Given those values for a whole voting system of players, when I ask for that value, then it is returned
-#### Error Criteria:
-- Given I want to calculate one of these attributes for a Player, when I ask to calculate the attribute of a Player not present in the Voting System, an error is reported
+#### Success Criteria
 
-### Story 4: Making decisions with different methods
-#### Statement:
->As a club exec, I want to be able to run a fair and customizable vote among the other execs, so that we can come to a decision based on our preference sheets and desired voting method.
-#### Success Criteria:
-- Given I want to run an election, when I choose to do so, then a winner is selected
-- Given I want to run a vote, when I choose to do so, then I can select from at least 2 different methods
-- Given I want to run an election, when I submit a preference table without all players listed, then I receive a warning about this, but the vote continues if possible
-- Given I want to run an election, when I submit a preference sheet that is incomplete, then I receive a warning about this, but the vote continues if possible
-#### Error Criteria:
-- Given I want to run a vote, when I submit a preference table that does not meet quorum, then an error is reported and the vote cannot be held
-- Given I want to run a vote, when I submit a preference sheet that includes an option not listed, then an error is reported and the vote cannot be held
-- Given I want to run a vote, when I submit a preference table that includes a Player not present in the system, then an error is reported and the vote cannot be held
+* Given two members with clearly valid positive weights, for example Alice with weight 3 and Bob with weight 2, when I create those players and build a system from them without picking quota or quorum, then the system is created containing both members, with a total reflecting their combined weights and a quota that is more than half of that total and at most the total.
+* Given a small working system, for example Alice (weight 3) and Bob (weight 2), when I add a new member with a fresh id and a clearly valid weight, for example Cara with weight 4, then the system lists the newcomer alongside the existing members and stays usable.
+* Given a system with three members, when I remove one of them, then that member is no longer listed and the remaining members still form a usable system.
+* Given a member with weight 2 in a working system, when I change their weight to a larger clearly valid value such as 5, then asking for that member reports the new weight and the system's total reflects the change.
+* Given a system whose total is 9, when I set its quota to a clearly valid value such as 6 and its quorum to a clearly valid value such as 4, then the system reports the new quota and quorum.
+
+#### Error Criteria
+
+* Given a clearly invalid negative weight such as -1, when I try to make a player with that weight, then an error is reported and no player is created. (Weight 0 is intentionally left unspecified so later phases may allow or reject it.)
+* Given a system already containing a member with some id, when I try to add a different member reusing that same id, then an error is reported.
+* Given an empty roster with no players at all, when I try to make a system from it, then an error is reported because a system needs at least one member.
+* Given a system whose total is 5, when I try to set its quota to a clearly invalid value such as 1 (far below half) or to anything above the total, then an error is reported. (Exact boundary handling around half of the total is intentionally left to the implementation.)
+* Given a system whose total is 5, when I try to set its quorum to a clearly invalid value such as a negative number or anything above the total, then an error is reported.
+
+### Story 2: View players and system settings (viewing the items)
+
+#### Statement
+
+> As a student, I want to see each player's name and weight and each system's quota, quorum, total votes, and player list, so that I can learn how voting systems are put together.
+
+#### Success Criteria
+
+* Given a member such as Alice with weight 3, when I look up what was stored for her, then I see her name and weight back.
+* Given a working system built from members with weights 3 and 2, when I ask for its settings, then I see its quota, its quorum, and a total reflecting the combined weights.
+* Given a system built from two known members, when I ask who is in it, then I get back both members with their names and weights, in any order.
+* Given a system containing a known member, when I look that member up by their id, then I get back their name and weight.
+
+#### Error Criteria
+
+* Given a system and an id that was never added to it, when I look up that id, then an error is reported and no member is returned.
+
+### Story 3: Vote share and dictator check (derived operation)
+
+#### Statement
+
+> As a voting systems nerd, I want to see each player's percentage share of the votes and whether a player is a dictator, so that I do not have to compute those values by hand.
+
+#### Success Criteria
+
+* Given a system with members holding weights 3 and 2, when I ask for the heavier member's share, then I get about three-fifths of the vote (around 60%, however the tool displays shares).
+* Given that same system, when I ask for every member's share, then the shares together account for the whole vote and the heavier member's share is larger than the lighter member's.
+* Given a system where one member alone holds enough weight to meet quota, when I ask whether that member is a dictator, then the answer is yes.
+* Given a system where no member alone holds enough weight to meet quota, for example weights 3 and 2 with a quota of 4, when I ask whether any member is a dictator, then the answer is no for every member.
+
+#### Error Criteria
+
+* Given a system and an id that was never added to it, when I ask for that member's share or dictator status, then an error is reported.
+
+### Story 4: Run a plurality election with one winner (derived operation)
+
+#### Statement
+
+> As a club exec, I want to run a plurality vote where only each voter's first choice counts and there is a single winner, so that we can come to a decision quickly.
+
+#### Success Criteria
+
+* Given a system with a heavier voter and a lighter voter, for example Alice with weight 3 and Bob with weight 2, and ballots where Alice ranks apple first (with banana lower) and Bob ranks banana first (with apple lower), when I run a plurality election, then apple wins, because only first choices count and weights matter.
+* Given ballots where every voter also ranks extra options below their first choice, when I run a plurality election, then the winner is the same as if those lower choices were absent.
+* Given a system whose quorum is easily met by the ballots cast, when I run a plurality election, then an election result with a single winner is produced.
+
+#### Error Criteria
+
+* Given a system with a high quorum and ballots from far too few voters to meet it, when I run a plurality election, then an error is reported and no winner is returned.
+* Given any working system, when I run a plurality election including a ballot from a voter who is not a member of the system, then an error is reported and no winner is returned.
+* Given ballots where the top two options are evenly tied for first place, when I run a plurality election, then the election reports a single winner or reports that no single winner exists, but it never returns two winners. (How ties are handled is left to the implementation; handling of ballots with no usable first choice is likewise left unspecified.)
 
 ### Project Specification
 
