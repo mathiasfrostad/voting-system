@@ -51,11 +51,12 @@ I imagine this will only be useful to power systems nerds, or people trying to l
 >As a club exec, I want to be able to run a fair and customizable vote among the other execs, so that we can come to a decision based on our preference sheets and desired voting method.
 #### Success Criteria:
 - Given I want to run an election, 
-- player preferences not listed sends a warning
-- 
+- player  not listed in preference table sends a warning
+- player missing a preference choice sends a warning (maybe???)
 #### Error Criteria:
 - not enough votes to meet quorum
-- 
+- Player has a preference not listed as a valid choice
+- Player not in the given voting system listed in the preference table ???
 
 ### Project Specification
 
