@@ -225,3 +225,17 @@ type Choice = string[];
 type Choices = Map<Player['id'], Choice>; 
 
 
+/**
+ * Runs a vote/election
+ * 
+ * 
+ *
+ * @param {VotingSystem} votingSystem the voting system to use
+ * @param {Choices} choices the preferences of players in the system
+ * @param {Choice} allowedChoices the choices players are allowed to make
+ *
+ * @returns {Result<string, string>} ok: true when a winner is selected ok: false when something goes wrong
+ */
+export function runVote(votingSystem: VotingSystem, choices: Choices, allowedChoices: Choice): Result<string, string> {
+    return err('not implimented');
+}
