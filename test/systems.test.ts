@@ -10,6 +10,7 @@ import {
 	changePlayer,
 	getPlayer,
 	getVoteShare,
+	isDictator,
 	makePlayer,
 	makeVotingSystem,
 	type Player,
@@ -413,6 +414,34 @@ describe("getVoteShare", () => {
 		const { p1, p2 } = freshPlayers();
 		const system = unwrap(makeVotingSystem([p1, p2]));
 		expect(getVoteShare(99, system)).toEqual({
+			ok: false,
+			error: NOT_PRESENT_ERROR,
+		});
+	});
+});
+
+describe("isDictator", () => {
+	test("member whose weight alone meets quota is a dictator", () => {
+		const { p1, p2 } = freshPlayers();
+		const system = unwrap(makeVotingSystem([p1, p2]));
+		expect(isDictator(1, system)).toEqual({ ok: true, value: true });
+		expect(isDictator(2, system)).toEqual({ ok: true, value: false });
+	});
+	test("no dictator when nobody alone meets quota", () => {
+		const { p1, p2 } = freshPlayers();
+		const system = unwrap(makeVotingSystem([p1, p2], 4, 0));
+		expect(isDictator(1, system)).toEqual({ ok: true, value: false });
+		expect(isDictator(2, system)).toEqual({ ok: true, value: false });
+	});
+	test("sole member is a dictator", () => {
+		const solo = unwrap(makePlayer(1, "Solo", 2));
+		const system = unwrap(makeVotingSystem([solo]));
+		expect(isDictator(1, system)).toEqual({ ok: true, value: true });
+	});
+	test("unknown id errors", () => {
+		const { p1, p2 } = freshPlayers();
+		const system = unwrap(makeVotingSystem([p1, p2]));
+		expect(isDictator(99, system)).toEqual({
 			ok: false,
 			error: NOT_PRESENT_ERROR,
 		});
