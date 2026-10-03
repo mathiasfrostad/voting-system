@@ -1,12 +1,15 @@
 import { describe, expect, test } from "vitest";
 import { unwrap } from "../src/result";
 import {
+    type Choice,
+    type Choices,
     type Player,
     makePlayer,
     makeVotingSystem,
     addPlayer,
     changePlayer,
     removePlayer,
+    runVote,
 } from "../src/systems";
 
 const QUOTA_ERROR = "Quota must be a whole number, less than the total votes, and more than half of the total votes";
@@ -16,6 +19,14 @@ const NOT_PRESENT_ERROR = "Player not present in the VotingSystem";
 const EMPTY_ERROR = "A VotingSystem must contain at least 1 Player";
 const WEIGHT_ERROR = "A Player's weight must be > 0";
 const WHOLE_ERROR = "A Player's weight must be a whole number";
+const UNKNOWN_ERROR = "Preference table includes a Player not present in the VotingSystem";
+const UNLISTED_ERROR = "A ballot's first choice is not listed in the allowed choices";
+const QUORUM_NOT_MET_ERROR = "Quorum not met: the submitted voting power is below quorum";
+const NO_VOTES_ERROR = "No valid votes: no ballot contains a first choice";
+const TIE_ERROR = "No single winner: the top options are tied";
+const WARN_MISSING = "Not all players submitted ballots; proceeding with the ballots cast";
+const WARN_INCOMPLETE = "A ballot does not rank all allowed options; only its first choice counts";
+const WARN_EMPTY = "A ballot has no first choice and is ignored";
 
 function freshPlayers(): { p1: Player; p2: Player } {
     return {
@@ -215,5 +226,152 @@ describe("removePlayer", () => {
         expect(removePlayer(2, system, 2)).toEqual({ ok: true, value: undefined });
         expect(system.totalVotes).toBe(3);
         expect(system.quota).toBe(2);
+    });
+});
+
+describe("runVote", () => {
+    test("plurality winner counts only first choices with weights", () => {
+        const { p1, p2 } = freshPlayers();
+        const system = unwrap(makeVotingSystem([p1, p2]));
+        const choices: Choices = new Map([
+            [1, ["apple", "banana"]],
+            [2, ["banana", "apple"]],
+        ]);
+        expect(runVote(system, choices, ["apple", "banana"])).toEqual({
+            ok: true,
+            value: "apple",
+        });
+    });
+    test("lower ranks are ignored, even unlisted ones", () => {
+        const { p1, p2 } = freshPlayers();
+        const system = unwrap(makeVotingSystem([p1, p2]));
+        const choices: Choices = new Map([
+            [1, ["apple", "banana", "durian"]],
+            [2, ["banana", "apple"]],
+        ]);
+        expect(runVote(system, choices, ["apple", "banana"])).toEqual({
+            ok: true,
+            value: "apple",
+        });
+    });
+    test("heavier voter outweighs two lighter voters", () => {
+        const dan = unwrap(makePlayer(1, "Dan", 5));
+        const erin = unwrap(makePlayer(2, "Erin", 2));
+        const finn = unwrap(makePlayer(3, "Finn", 2));
+        const system = unwrap(makeVotingSystem([dan, erin, finn]));
+        const choices: Choices = new Map([
+            [1, ["apple", "banana"]],
+            [2, ["banana", "apple"]],
+            [3, ["banana", "apple"]],
+        ]);
+        expect(runVote(system, choices, ["apple", "banana"])).toEqual({
+            ok: true,
+            value: "apple",
+        });
+    });
+    test("incomplete sheet warns but its first choice still counts", () => {
+        const { p1, p2 } = freshPlayers();
+        const system = unwrap(makeVotingSystem([p1, p2]));
+        const choices: Choices = new Map([
+            [1, ["apple", "banana"]],
+            [2, ["banana", "apple"]],
+        ]);
+        expect(runVote(system, choices, ["apple", "banana", "cherry"])).toEqual({
+            ok: true,
+            value: "apple",
+            warning: WARN_INCOMPLETE,
+        });
+    });
+    test("table missing players warns but the vote continues", () => {
+        const { p1, p2 } = freshPlayers();
+        const system = unwrap(makeVotingSystem([p1, p2]));
+        const choices: Choices = new Map([[1, ["apple", "banana"]]]);
+        expect(runVote(system, choices, ["apple", "banana"])).toEqual({
+            ok: true,
+            value: "apple",
+            warning: WARN_MISSING,
+        });
+    });
+    test("empty ballot warns, is ignored in the tally, but counts toward quorum", () => {
+        const { p1, p2 } = freshPlayers();
+        const system = unwrap(makeVotingSystem([p1, p2], 3, 5));
+        const choices: Choices = new Map([
+            [1, ["apple", "banana"]],
+            [2, []],
+        ]);
+        expect(runVote(system, choices, ["apple", "banana"])).toEqual({
+            ok: true,
+            value: "apple",
+            warning: WARN_EMPTY,
+        });
+    });
+    test("missing players takes precedence when several warnings apply", () => {
+        const { p1, p2 } = freshPlayers();
+        const system = unwrap(makeVotingSystem([p1, p2]));
+        const choices: Choices = new Map([[1, ["apple"]]]);
+        expect(runVote(system, choices, ["apple", "banana", "cherry"])).toEqual({
+            ok: true,
+            value: "apple",
+            warning: WARN_MISSING,
+        });
+    });
+    test("quorum not met errors", () => {
+        const { p1, p2 } = freshPlayers();
+        const system = unwrap(makeVotingSystem([p1, p2], 3, 4));
+        const choices: Choices = new Map([[2, ["banana", "apple"]]]);
+        expect(runVote(system, choices, ["apple", "banana"])).toEqual({
+            ok: false,
+            error: QUORUM_NOT_MET_ERROR,
+        });
+    });
+    test("unknown player errors", () => {
+        const { p1, p2 } = freshPlayers();
+        const system = unwrap(makeVotingSystem([p1, p2]));
+        const choices: Choices = new Map([
+            [1, ["apple", "banana"]],
+            [99, ["banana", "apple"]],
+        ]);
+        expect(runVote(system, choices, ["apple", "banana"])).toEqual({
+            ok: false,
+            error: UNKNOWN_ERROR,
+        });
+    });
+    test("unlisted first choice errors", () => {
+        const { p1, p2 } = freshPlayers();
+        const system = unwrap(makeVotingSystem([p1, p2]));
+        const choices: Choices = new Map([
+            [1, ["durian", "apple"]],
+            [2, ["banana", "apple"]],
+        ]);
+        expect(runVote(system, choices, ["apple", "banana"])).toEqual({
+            ok: false,
+            error: UNLISTED_ERROR,
+        });
+    });
+    test("tied top options error with no winner", () => {
+        const g1 = unwrap(makePlayer(1, "Gail", 2));
+        const g2 = unwrap(makePlayer(2, "Hank", 2));
+        const system = unwrap(makeVotingSystem([g1, g2]));
+        const choices: Choices = new Map([
+            [1, ["apple", "banana"]],
+            [2, ["banana", "apple"]],
+        ]);
+        expect(runVote(system, choices, ["apple", "banana"])).toEqual({
+            ok: false,
+            error: TIE_ERROR,
+        });
+    });
+    test("all ballots empty errors", () => {
+        const { p1, p2 } = freshPlayers();
+        const system = unwrap(makeVotingSystem([p1, p2]));
+        const allowed: Choice = ["apple", "banana"];
+        const choices: Choices = new Map([
+            [1, []],
+            [2, []],
+        ]);
+        expect(runVote(system, choices, allowed)).toEqual({
+            ok: false,
+            error: NO_VOTES_ERROR,
+        });
     });
 });
