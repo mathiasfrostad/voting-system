@@ -5,6 +5,8 @@ import {
 	type Choice,
 	type Choices,
 	changePlayer,
+	getPlayer,
+	getVoteShare,
 	makePlayer,
 	makeVotingSystem,
 	type Player,
@@ -363,6 +365,53 @@ describe("runVote", () => {
 		expect(runVote(system, choices, allowed)).toEqual({
 			ok: false,
 			error: NO_VOTES_ERROR,
+		});
+	});
+});
+
+describe("getPlayer", () => {
+	test("returns a known player with name and weight", () => {
+		const { p1, p2 } = freshPlayers();
+		const system = unwrap(makeVotingSystem([p1, p2]));
+		expect(getPlayer(1, system)).toEqual({
+			ok: true,
+			value: { id: 1, name: "Alice", weight: 3 },
+		});
+		expect(getPlayer(2, system)).toEqual({
+			ok: true,
+			value: { id: 2, name: "Bob", weight: 2 },
+		});
+	});
+	test("unknown id errors", () => {
+		const { p1, p2 } = freshPlayers();
+		const system = unwrap(makeVotingSystem([p1, p2]));
+		expect(getPlayer(99, system)).toEqual({
+			ok: false,
+			error: NOT_PRESENT_ERROR,
+		});
+	});
+});
+
+describe("getVoteShare", () => {
+	test("returns whole-number percentages", () => {
+		const { p1, p2 } = freshPlayers();
+		const system = unwrap(makeVotingSystem([p1, p2]));
+		expect(getVoteShare(1, system)).toEqual({ ok: true, value: 60 });
+		expect(getVoteShare(2, system)).toEqual({ ok: true, value: 40 });
+	});
+	test("rounds to the nearest whole number", () => {
+		const light = unwrap(makePlayer(1, "Light", 1));
+		const heavy = unwrap(makePlayer(2, "Heavy", 2));
+		const system = unwrap(makeVotingSystem([light, heavy]));
+		expect(getVoteShare(1, system)).toEqual({ ok: true, value: 33 });
+		expect(getVoteShare(2, system)).toEqual({ ok: true, value: 67 });
+	});
+	test("unknown id errors", () => {
+		const { p1, p2 } = freshPlayers();
+		const system = unwrap(makeVotingSystem([p1, p2]));
+		expect(getVoteShare(99, system)).toEqual({
+			ok: false,
+			error: NOT_PRESENT_ERROR,
 		});
 	});
 });
