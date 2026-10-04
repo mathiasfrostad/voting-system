@@ -35,7 +35,7 @@ export function warn<T>(warning: string, value: T): Result<T, string> {
  */
 export function unwrap<T, E>(result: Result<T, E>): T {
 	if (result.ok === false) {
-		throw new Error("Result is not ok!")
+		throw new Error(`Result is not ok! ${JSON.stringify(result.error)}`)
 	}
 	return result.value;
 }
