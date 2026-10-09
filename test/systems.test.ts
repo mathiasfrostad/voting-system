@@ -16,7 +16,9 @@ import {
 	type Player,
 	removePlayer,
 	runVote,
+	pluralityWinner,
 } from "../src/systems";
+import { number } from "zod";
 
 const QUOTA_ERROR = "Quota must be a whole number, less than the total votes, and more than half of the total votes";
 const QUORUM_ERROR = "Quorum must be a whole number, from 0 up to the total votes of the system";
@@ -372,6 +374,40 @@ describe("runVote", () => {
 		});
 	});
 });
+
+describe("pluralityWinner", () => {
+	test("two choices case", () => {
+		const tally = new Map([
+			['apple', 3],
+			['banana', 5],
+		]);
+		expect(unwrap(pluralityWinner(tally)) === 'banana');
+	});
+	test("three choices case", () => {
+		const tally = new Map([
+			['apple', 3],
+			['banana', 5], 
+			['orange', 7],
+		]);
+		expect(unwrap(pluralityWinner(tally)) === 'orange');
+	});
+	test("tie case", () => {
+		const tally = new Map([
+			['apple', 6],
+			['banana', 5], 
+			['orange', 6],
+		]);
+		expect(pluralityWinner(tally)).toEqual({ok: false, error: TIE_ERROR});
+	});
+	test("tie within winner case", () => {
+		const tally = new Map([
+			['apple', 2],
+			['banana', 2], 
+			['orange', 7],
+		]);
+		expect(unwrap(pluralityWinner(tally)) === 'orange');
+	});
+})
 
 describe("getPlayer", () => {
 	test("returns a known player with name and weight", () => {
