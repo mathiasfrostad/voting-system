@@ -67,7 +67,6 @@ class VotingSystem {
         } else if (quota % 1 !== 0 || quota > this.totalVotes || quota <= Math.floor(this.totalVotes / 2)) {
             throw error("Quota must be a whole number, less than the total votes, and more than half of the total votes");
         }
-    
         if (quorum === undefined) {
             quorum = 0;
         } else if (quorum % 1 !== 0 || quorum > this.totalVotes || quorum < 0) {
@@ -78,16 +77,27 @@ class VotingSystem {
         this.quorum = quorum;
     }
 
-    // helper to safely update the quota and quorum given a change to the totalVotes
-    private safeChangeSystem(newWeight: number, quota: number, quorum: number): void {
-        let totalVotes = this.totalVotes + newWeight;
+    /**
+     * helper to safely update the quota and quorum given a weightToAdd to the totalVotes
+     * trusts that weightToAdd is valid
+     * checks that adding that nothing is violated with the new totalVotes and quota and quorum
+     * if all good, updates the voting system's totalVotes property
+     *
+     * @throws errors if invariants are broken
+     */
+    private safeChangeSystem(weightChange: number, quota: number, quorum: number): void {
+        let totalVotes = this.totalVotes + weightChange;
 
-        if (quota % 1 !== 0 || quota > totalVotes || quota <= Math.floor(totalVotes / 2)) {
+        if (quota % 1 !== 0 || quota > this.totalVotes || quota <= Math.floor(this.totalVotes / 2)) {
             throw error("Quota must be a whole number, less than the total votes, and more than half of the total votes");
         }
-        if (quorum % 1 !== 0 || quorum > totalVotes || quorum < 0) {
+         if (quorum % 1 !== 0 || quorum > this.totalVotes || quorum < 0) {
             throw error("Quorum must be a whole number, from 0 up to the total votes of the system");
         }
+
+        this.quota = quota;
+        this.quorum = quorum;
+        this.totalVotes = totalVotes;
     }
 
     /**
@@ -95,30 +105,37 @@ class VotingSystem {
      * adds a player to the given system
      * trusts that Players weights are valid
      * updates the voting system's totalVotes property
-     * 
      *
      * @param {Player} players the players to add to this system
-     * @param {VotingSystem} votingSystem the voting system to add the player to
-     *
      * @throws errors if invariants are broken
      */
     addPlayer (toAdd: Player, quota: number = this.quota, quorum: number = this.quorum): void {
         if (this.players.has(toAdd.id)) {
             throw error("A VotingSystem must not contain duplicate Player ids");
         }
-        
-        let totalVotes = this.totalVotes + toAdd.weight;
-
-        if (quota % 1 !== 0 || quota > totalVotes || quota <= Math.floor(totalVotes / 2)) {
-            throw error("Quota must be a whole number, less than the total votes, and more than half of the total votes");
-        }
-        if (quorum % 1 !== 0 || quorum > totalVotes || quorum < 0) {
-            throw error("Quorum must be a whole number, from 0 up to the total votes of the system");
-        }
+        this.safeChangeSystem(toAdd.weight, quota, quorum);
         this.players.set(toAdd.id, toAdd);
-        this.totalVotes = totalVotes;
-        this.quota = quota;
-        this.quorum = quorum;
+    }
+
+    /**
+     * modifies a VotingSystem in place while holding the invariants
+     * removes a player to the given system
+     * trusts that Players weights are valid
+     * updates the voting system's totalVotes property
+     *
+     * @param {Player} players the players to add to this system
+     * @throws errors if invariants are broken
+     */
+    removePlayer(idToRemove: Player['id'], quota: number = this.quota, quorum: number = this.quorum): void {
+        const playerToChange = this.players.get(idToRemove);
+        if (playerToChange === undefined) {
+            throw error("Player not present in the VotingSystem");
+        }
+        if (this.players.size <= 1) {
+            throw error("A VotingSystem must contain at least 1 Player");
+        }
+        this.safeChangeSystem((this.totalVotes - playerToChange.weight), quota, quorum);
+        this.players.delete(idToRemove);
     }
 
     /**
@@ -127,6 +144,7 @@ class VotingSystem {
      * changes a player's weight or name in the given system
      * trusts that Players weights are valid
      * updates the voting system's totalVotes property
+     * doesn't change quorum or quota if newWeight is left blank
      *
      * @param {Player} players the players to add to this system
      * @param {VotingSystem} votingSystem the voting system to add the player to
@@ -143,64 +161,16 @@ class VotingSystem {
             if (newWeight <= 0) {
                 throw error("A Player's weight must be > 0");
             }
+            if (newWeight % 1 !== 0) {
+                throw error("A Player's weight must be a whole number");
+            }
+            this.safeChangeSystem((newWeight - playerToChange.weight), quota, quorum);
             playerToChange.weight = newWeight;
-            
         }
 
-        if (!Number.isInteger(weight)) {
-            throw error("A Player's weight must be a whole number");
+        if (newName !== undefined) {
+            playerToChange.name = newName;
         }
-        const newTotal = votingSystem.totalVotes - existing.weight + weight;
-        let totalVotes = this.totalVotes + toAdd.weight;
-
-        if (quota % 1 !== 0 || quota > totalVotes || quota <= Math.floor(totalVotes / 2)) {
-            throw error("Quota must be a whole number, less than the total votes, and more than half of the total votes");
-        }
-        if (quorum % 1 !== 0 || quorum > totalVotes || quorum < 0) {
-            throw error("Quorum must be a whole number, from 0 up to the total votes of the system");
-        }
-        this.players.set(toAdd.id, toAdd);
-        this.totalVotes = totalVotes;
-        this.quota = quota;
-        this.quorum = quorum;
-    }
-    
-    /**
-     * modifies a VotingSystem in place while holding the invariants
-     * removes a player to the given system
-     * trusts that Players weights are valid
-     * updates the voting system's totalVotes property
-     * 
-     *
-     * @param {Player} players the players to add to this system
-     * @param {VotingSystem} votingSystem the voting system to add the player to
-     *
-     * @returns {Result<void, string>} ok: true when invariants are held or ok: false when they are broken
-     */
-    export function removePlayer(toRemove: Player['id'], votingSystem: VotingSystem, newQuota?: number, newQuorum?: number): Result<void, string> {
-    /* GENAI DISCLOSURE: Start Code Generated by Muse Spark on 2026-10-03 */
-        const existing = votingSystem.players.get(toRemove);
-        if (existing === undefined) {
-            throw error("Player not present in the VotingSystem");
-        }
-        if (votingSystem.players.size <= 1) {
-            throw error("A VotingSystem must contain at least 1 Player");
-        }
-        const newTotal = votingSystem.totalVotes - existing.weight;
-        const quota = newQuota ?? votingSystem.quota;
-        if (quota % 1 !== 0 || quota > newTotal || quota <= Math.floor(newTotal / 2)) {
-            throw error("Quota must be a whole number, less than the total votes, and more than half of the total votes");
-        }
-        const quorum = newQuorum ?? votingSystem.quorum;
-        if (quorum % 1 !== 0 || quorum > newTotal || quorum < 0) {
-            throw error("Quorum must be a whole number, from 0 up to the total votes of the system");
-        }
-        votingSystem.players.delete(toRemove);
-        votingSystem.totalVotes = newTotal;
-        votingSystem.quota = quota;
-        votingSystem.quorum = quorum;
-        return ok(undefined);
-    /* GENAI DISCLOSURE: End Code Generated by Muse Spark on 2026-10-03 */
     }
 
 }
