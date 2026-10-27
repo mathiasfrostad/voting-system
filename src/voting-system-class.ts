@@ -164,12 +164,14 @@ class VotingSystem {
                 throw new Error("A Player's weight must be a whole number");
             }
             this.safeChangeSystem((newWeight - playerToChange.weight), quota, quorum);
-            playerToChange.weight = newWeight;
         }
 
-        if (newName !== undefined) {
-            playerToChange.name = newName;
-        }
+        this.players.set(idToChange, new Player(
+            idToChange,
+            newName ?? playerToChange.name,
+            newWeight ?? playerToChange.weight,
+        ));
+
     }
 
 }
