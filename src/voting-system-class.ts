@@ -1,4 +1,3 @@
-import { error } from "console";
 
 /**
  * A single player in a voting system
@@ -16,10 +15,10 @@ class Player {
         this.name = name;
 
         if (weight <= 0) {
-            throw error("A Player's weight must be > 0");
+            throw new Error("A Player's weight must be > 0");
         }
         if (weight % 1 !== 0) {
-            throw error("A Player's weight must be a whole number");
+            throw new Error("A Player's weight must be a whole number");
         }
         this.weight = weight;
     }
@@ -52,11 +51,11 @@ class VotingSystem {
 
     constructor (playersArray: Player[], quota?: number, quorum?: number) {
         if (playersArray.length <= 0) {
-            throw error("A VotingSystem must contain at least 1 Player");
+            throw new Error("A VotingSystem must contain at least 1 Player");
         }
         for (const player of playersArray) {
             if (this.players.has(player.id)) {
-                throw error("A VotingSystem must not contain duplicate Player ids");
+                throw new Error("A VotingSystem must not contain duplicate Player ids");
             }
             this.players.set(player.id, player);
             this.totalVotes += player.weight;
@@ -65,12 +64,12 @@ class VotingSystem {
         if (quota === undefined) {
             quota = Math.floor(this.totalVotes / 2) + 1;
         } else if (quota % 1 !== 0 || quota > this.totalVotes || quota <= Math.floor(this.totalVotes / 2)) {
-            throw error("Quota must be a whole number, less than the total votes, and more than half of the total votes");
+            throw new Error("Quota must be a whole number, less than the total votes, and more than half of the total votes");
         }
         if (quorum === undefined) {
             quorum = 0;
         } else if (quorum % 1 !== 0 || quorum > this.totalVotes || quorum < 0) {
-            throw error("Quorum must be a whole number, from 0 up to the total votes of the system");
+            throw new Error("Quorum must be a whole number, from 0 up to the total votes of the system");
         }
 
         this.quota = quota;
@@ -89,10 +88,10 @@ class VotingSystem {
         let totalVotes = this.totalVotes + weightChange;
 
         if (quota % 1 !== 0 || quota > this.totalVotes || quota <= Math.floor(this.totalVotes / 2)) {
-            throw error("Quota must be a whole number, less than the total votes, and more than half of the total votes");
+            throw new Error("Quota must be a whole number, less than the total votes, and more than half of the total votes");
         }
          if (quorum % 1 !== 0 || quorum > this.totalVotes || quorum < 0) {
-            throw error("Quorum must be a whole number, from 0 up to the total votes of the system");
+            throw new Error("Quorum must be a whole number, from 0 up to the total votes of the system");
         }
 
         this.quota = quota;
@@ -111,7 +110,7 @@ class VotingSystem {
      */
     addPlayer (toAdd: Player, quota: number = this.quota, quorum: number = this.quorum): void {
         if (this.players.has(toAdd.id)) {
-            throw error("A VotingSystem must not contain duplicate Player ids");
+            throw new Error("A VotingSystem must not contain duplicate Player ids");
         }
         this.safeChangeSystem(toAdd.weight, quota, quorum);
         this.players.set(toAdd.id, toAdd);
@@ -129,10 +128,10 @@ class VotingSystem {
     removePlayer(idToRemove: Player['id'], quota: number = this.quota, quorum: number = this.quorum): void {
         const playerToChange = this.players.get(idToRemove);
         if (playerToChange === undefined) {
-            throw error("Player not present in the VotingSystem");
+            throw new Error("Player not present in the VotingSystem");
         }
         if (this.players.size <= 1) {
-            throw error("A VotingSystem must contain at least 1 Player");
+            throw new Error("A VotingSystem must contain at least 1 Player");
         }
         this.safeChangeSystem((this.totalVotes - playerToChange.weight), quota, quorum);
         this.players.delete(idToRemove);
@@ -154,15 +153,15 @@ class VotingSystem {
         
         const playerToChange = this.players.get(idToChange);
         if (playerToChange === undefined) {
-            throw error("Player not present in the VotingSystem");
+            throw new Error("Player not present in the VotingSystem");
         }
 
         if (newWeight !== undefined) {
             if (newWeight <= 0) {
-                throw error("A Player's weight must be > 0");
+                throw new Error("A Player's weight must be > 0");
             }
             if (newWeight % 1 !== 0) {
-                throw error("A Player's weight must be a whole number");
+                throw new Error("A Player's weight must be a whole number");
             }
             this.safeChangeSystem((newWeight - playerToChange.weight), quota, quorum);
             playerToChange.weight = newWeight;
