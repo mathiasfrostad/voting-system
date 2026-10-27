@@ -125,7 +125,7 @@ class VotingSystem {
      * @param {Player} players the players to add to this system
      * @throws errors if invariants are broken
      */
-    removePlayer(idToRemove: Player['id'], quota: number = this.quota, quorum: number = this.quorum): void {
+    removePlayer (idToRemove: Player['id'], quota: number = this.quota, quorum: number = this.quorum): void {
         const playerToChange = this.players.get(idToRemove);
         if (playerToChange === undefined) {
             throw new Error("Player not present in the VotingSystem");
@@ -133,7 +133,7 @@ class VotingSystem {
         if (this.players.size <= 1) {
             throw new Error("A VotingSystem must contain at least 1 Player");
         }
-        this.safeChangeSystem((this.totalVotes - playerToChange.weight), quota, quorum);
+        this.safeChangeSystem((playerToChange.weight)*(-1), quota, quorum);
         this.players.delete(idToRemove);
     }
 
@@ -149,7 +149,7 @@ class VotingSystem {
      * @param {VotingSystem} votingSystem the voting system to add the player to
      *
      */
-    changePlayer(idToChange: Player['id'], newWeight?: number, newName?: string, quota: number = this.quota, quorum: number = this.quorum): void {
+    changePlayer (idToChange: Player['id'], newWeight?: number, newName?: string, quota: number = this.quota, quorum: number = this.quorum): void {
         
         const playerToChange = this.players.get(idToChange);
         if (playerToChange === undefined) {
@@ -171,7 +171,158 @@ class VotingSystem {
             newName ?? playerToChange.name,
             newWeight ?? playerToChange.weight,
         ));
+    }
+
+    getPlayer () {
 
     }
+
+    getVoteShare () {
+
+    }
+
+    // determines if the given player id is a dictator in this voting system
+    isDictator (id: Player['id']) {
+
+    }
+
+    hasVeto () {
+        
+    }
+
+    banzhafPI () {
+
+    }
+
+    shapleyShubikPI () {
+
+    }
+
+}
+
+/**
+ * One player's ballot: options ranked best-first by position in the array.
+ * 
+ * e.g. which fruit is best?
+ * ['apple', 'banana', 'orange']
+ *  1st,     2nd,      3rd
+ */
+type Ballot = string[];
+
+/**
+ *  a hashmap of ballots, with Player.id as the key and their ballot as the value
+ * 
+ * e.g. which fruit is best?
+ * ['apple', 'banana', 'orange']
+ *  1st,     2nd,      3rd
+ */
+type Ballots = Map<Player['id'],Ballot>;
+
+/**
+ * One column in a preference table
+ * 
+ * e.g. which fruit is best?
+ * { count: 27, ballot: ['apple', 'banana', 'orange'] }
+ * or
+ * { count: 3, ballot: ['orange', 'apple', 'banana'] }
+ */
+type PreferenceColumn = {
+    count: number,
+    ballot: Ballot,
+}
+
+/**
+ * A preference table with all the needed information 
+ * to run votes with many different voting methods
+ * 
+ * table: A hash map with the ballot.join(",") as the keys, and PreferenceColumn as the value
+ * 
+ * e.g. which fruit is best?
+ * {
+ *  { "apple,banana,orange": { count: 27, ballot: ['apple', 'banana', 'orange'] }},
+ *  { "orange,apple,banana": { count: 3, ballot: ['orange', 'apple', 'banana'] }},
+ * }
+ */
+type preferenceTable = Map<String, PreferenceColumn>;
+
+type supportedMethods = "plurality" | "irv" | "condorcet" | "borda"
+
+
+/**
+ * Runs a vote/election based on the votingSystem, ballots, and selected method
+ * This method will be strict and fragile for now, perhaps we can make it more felxible later
+ * for example allow it do deal with bad ballots or missing players or ties etc.
+ *
+ * @param {VotingSystem} votingSystem the voting system to use
+ * @param {Ballots} ballots the ballots of each player in the voting system, containing their prefernces on each option
+ * @param {Ballot} allowedChoices the options that players are allowed to rank
+ * 
+ * @returns {string} the winner of the election, a string from allowedChoices
+ * @throws errors, I don't know if this is a good design decision or not
+ * 
+ */
+function runVote () {
+
+}
+
+/**
+ * Makes a preference table based on the votingSystem, ballots, and allowedChoices
+ * This method will be strict and fragile for now, perhaps we can make it more felxible later
+ * for example allow it do deal with bad ballots or missing players or ties etc.
+ *
+ * @param {VotingSystem} votingSystem the voting system to use
+ * @param {Ballots} ballots the ballots of each player in the voting system, containing their prefernces on each option
+ * @param {Ballot} allowedChoices the options that players are allowed to rank
+ * 
+ * @returns {preferenceTable} a complete preference table of all players' ballots
+ * @throws errors, I don't know if this is a good design decision or not
+ * 
+ */
+function makePreferenceTable() {
+
+}
+
+/**
+ * takes a preference table and decides the winner based on plurality rules
+ * only considers the first choices, the option with the most first choices is the winner
+ *
+ * @param {preferenceTable} preferenceTable a complete preference table of all players' ballots
+ * 
+ * @returns {string} the winner of the election
+ */
+function plurality () {
+
+}
+
+/**
+ * takes a preference table and decides the winner based on condorcet rules
+ *
+ * @param {preferenceTable} preferenceTable a complete preference table of all players' ballots
+ * 
+ * @returns {string} the winner of the election
+ */
+function condorcet () {
+
+}
+
+/**
+ * takes a preference table and decides the winner based on borda count rules
+ *
+ * @param {preferenceTable} preferenceTable a complete preference table of all players' ballots
+ * 
+ * @returns {string} the winner of the election
+ */
+function borda () {
+
+}
+
+/**
+ * takes a preference table and decides the winner based on instant runoff ranking rules
+ *
+ * @param {preferenceTable} preferenceTable a complete preference table of all players' ballots
+ * 
+ * @returns {string} the winner of the election
+ */
+function irv () {
 
 }
