@@ -36,7 +36,6 @@ class Player {
  * if quorum = totalVotes then all players must be present for a vote to pass
  *
  * INVARIANTS:
- * - a voting system must contain at least one player
  * - the id of each player is unique
  * - total votes >= quota > total_votes / 2
  * - 0 <= quorum <= total_votes
@@ -50,8 +49,10 @@ class VotingSystem {
     quorum: number;
 
     constructor (playersArray: Player[], quota?: number, quorum?: number) {
-        if (playersArray.length <= 0) {
-            throw new Error("A VotingSystem must contain at least 1 Player");
+        if (playersArray.length === 0) {
+            this.quota = 0;
+            this.quorum = 0;
+            return;
         }
         for (const player of playersArray) {
             if (this.players.has(player.id)) {
@@ -87,10 +88,10 @@ class VotingSystem {
     private safeChangeSystem(weightChange: number, quota: number, quorum: number): void {
         let totalVotes = this.totalVotes + weightChange;
 
-        if (quota % 1 !== 0 || quota > this.totalVotes || quota <= Math.floor(this.totalVotes / 2)) {
+        if (quota % 1 !== 0 || quota > totalVotes || quota <= Math.floor(totalVotes / 2)) {
             throw new Error("Quota must be a whole number, less than the total votes, and more than half of the total votes");
         }
-         if (quorum % 1 !== 0 || quorum > this.totalVotes || quorum < 0) {
+         if (quorum % 1 !== 0 || quorum > totalVotes || quorum < 0) {
             throw new Error("Quorum must be a whole number, from 0 up to the total votes of the system");
         }
 
@@ -129,9 +130,6 @@ class VotingSystem {
         const playerToChange = this.players.get(idToRemove);
         if (playerToChange === undefined) {
             throw new Error("Player not present in the VotingSystem");
-        }
-        if (this.players.size <= 1) {
-            throw new Error("A VotingSystem must contain at least 1 Player");
         }
         this.safeChangeSystem((playerToChange.weight)*(-1), quota, quorum);
         this.players.delete(idToRemove);
@@ -173,16 +171,18 @@ class VotingSystem {
         ));
     }
 
-    getPlayer () {
-
+    // todo
+    getPlayer (id: Player['id']) {
     }
 
+    // todo
     getVoteShare () {
 
     }
 
     // determines if the given player id is a dictator in this voting system
     isDictator (id: Player['id']) {
+        // todo
 
     }
 
@@ -243,7 +243,7 @@ type PreferenceColumn = {
  *  { "orange,apple,banana": { count: 3, ballot: ['orange', 'apple', 'banana'] }},
  * }
  */
-type preferenceTable = Map<String, PreferenceColumn>;
+type preferenceTable = Map<string, PreferenceColumn>;
 
 type supportedMethods = "plurality" | "irv" | "condorcet" | "borda"
 
@@ -282,6 +282,7 @@ function makePreferenceTable() {
 
 }
 
+// todo
 /**
  * takes a preference table and decides the winner based on plurality rules
  * only considers the first choices, the option with the most first choices is the winner
