@@ -183,17 +183,16 @@ class VotingSystem {
     // returns the vote share of the given player id in this system
     // rounded to 1 decimal place and formatted as a string
     getVoteShare (id: Player['id']): string {
-        const toFind = this.players.get(id);
-        if (toFind === undefined) {
-            throw new Error("Player not present in the VotingSystem");
-        }
+        const toFind = this.getPlayer(id);
         return (toFind.weight/this.totalVotes).toFixed(1);
     }
 
     // determines if the given player id is a dictator in this voting system
-    isDictator (id: Player['id']) {
-        // todo
-
+    // true if they can pass any resolution they want
+    // false if they need anyone else in the voting system
+    isDictator (id: Player['id']): boolean {
+        const toFind = this.getPlayer(id);
+        return toFind.weight >= this.quota && toFind.weight >= this.quorum;
     }
 
     hasVeto () {
@@ -223,8 +222,10 @@ type Ballot = string[];
  *  a hashmap of ballots, with Player.id as the key and their ballot as the value
  * 
  * e.g. which fruit is best?
- * ['apple', 'banana', 'orange']
- *  1st,     2nd,      3rd
+ * {
+ *      { "Player1": ['apple', 'banana', 'orange'] },
+ *      { "Player2": ['banana', 'apple', 'orange'] },
+ * }
  */
 type Ballots = Map<Player['id'],Ballot>;
 
@@ -253,9 +254,9 @@ type PreferenceColumn = {
  *  { "orange,apple,banana": { count: 3, ballot: ['orange', 'apple', 'banana'] }},
  * }
  */
-type preferenceTable = Map<string, PreferenceColumn>;
+type PreferenceTable = Map<string, PreferenceColumn>;
 
-type supportedMethods = "plurality" // | "irv" | "condorcet" | "borda"
+type SupportedMethods = "plurality" // | "irv" | "condorcet" | "borda"
 
 
 /**
@@ -271,8 +272,17 @@ type supportedMethods = "plurality" // | "irv" | "condorcet" | "borda"
  * @throws errors, I don't know if this is a good design decision or not
  * 
  */
-function runVote () {
+function runVote (system: VotingSystem, method: SupportedMethods, ballots: Ballots, allowedChoices: Ballot): string {
+    
+    const preferenceTable = makePreferenceTable(system, ballots, allowedChoices);
 
+    let winner = '';
+    switch (method) {
+        case "plurality":
+            winner = plurality(preferenceTable);
+    }
+
+    return winner;
 }
 
 /**
@@ -284,12 +294,17 @@ function runVote () {
  * @param {Ballots} ballots the ballots of each player in the voting system, containing their prefernces on each option
  * @param {Ballot} allowedChoices the options that players are allowed to rank
  * 
- * @returns {preferenceTable} a complete preference table of all players' ballots
+ * @returns {PreferenceTable} a complete preference table of all players' ballots
  * @throws errors, I don't know if this is a good design decision or not
  * 
  */
-function makePreferenceTable() {
+function makePreferenceTable(votingSystem: VotingSystem, ballots: Ballots, allowedChoices: Ballot): PreferenceTable {
+    const table =  new Map<string,PreferenceColumn>();
 
+    for (const ballot of ballots) {
+
+    }
+    return table;
 }
 
 // todo
@@ -297,18 +312,18 @@ function makePreferenceTable() {
  * takes a preference table and decides the winner based on plurality rules
  * only considers the first choices, the option with the most first choices is the winner
  *
- * @param {preferenceTable} preferenceTable a complete preference table of all players' ballots
+ * @param {PreferenceTable} preferenceTable a complete preference table of all players' ballots
  * 
  * @returns {string} the winner of the election
  */
-function plurality () {
-
+function plurality (preferenceTable: PreferenceTable): string {
+    return '';
 }
 
 /**
  * takes a preference table and decides the winner based on condorcet rules
  *
- * @param {preferenceTable} preferenceTable a complete preference table of all players' ballots
+ * @param {PreferenceTable} preferenceTable a complete preference table of all players' ballots
  * 
  * @returns {string} the winner of the election
  */
@@ -319,7 +334,7 @@ function condorcet () {
 /**
  * takes a preference table and decides the winner based on borda count rules
  *
- * @param {preferenceTable} preferenceTable a complete preference table of all players' ballots
+ * @param {PreferenceTable} preferenceTable a complete preference table of all players' ballots
  * 
  * @returns {string} the winner of the election
  */
@@ -330,7 +345,7 @@ function borda () {
 /**
  * takes a preference table and decides the winner based on instant runoff ranking rules
  *
- * @param {preferenceTable} preferenceTable a complete preference table of all players' ballots
+ * @param {PreferenceTable} preferenceTable a complete preference table of all players' ballots
  * 
  * @returns {string} the winner of the election
  */
