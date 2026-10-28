@@ -171,13 +171,23 @@ class VotingSystem {
         ));
     }
 
-    // todo
-    getPlayer (id: Player['id']) {
+    // finds and returns the player object in this voting system with the given player id
+    getPlayer (id: Player['id']): Player {
+        const toFind = this.players.get(id);
+        if (toFind === undefined) {
+            throw new Error("Player not present in the VotingSystem");
+        }
+        return toFind;
     }
 
-    // todo
-    getVoteShare () {
-
+    // returns the vote share of the given player id in this system
+    // rounded to 1 decimal place and formatted as a string
+    getVoteShare (id: Player['id']): string {
+        const toFind = this.players.get(id);
+        if (toFind === undefined) {
+            throw new Error("Player not present in the VotingSystem");
+        }
+        return (toFind.weight/this.totalVotes).toFixed(1);
     }
 
     // determines if the given player id is a dictator in this voting system
@@ -245,7 +255,7 @@ type PreferenceColumn = {
  */
 type preferenceTable = Map<string, PreferenceColumn>;
 
-type supportedMethods = "plurality" | "irv" | "condorcet" | "borda"
+type supportedMethods = "plurality" // | "irv" | "condorcet" | "borda"
 
 
 /**
