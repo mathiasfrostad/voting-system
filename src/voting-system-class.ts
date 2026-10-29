@@ -237,7 +237,7 @@ type Ballots = Map<Player['id'],Ballot>;
  * or
  * { count: 3, ballot: ['orange', 'apple', 'banana'] }
  */
-type PreferenceColumn = {
+export type PreferenceColumn = {
     count: number,
     ballot: Ballot,
 }
@@ -348,7 +348,7 @@ function isAllowed (ballot: Ballot, allowedChoices: Ballot): boolean {
  * 
  * @returns {string} the winner of the election
  */
-function plurality (preferenceTable: PreferenceTable, allowedChoices: Ballot): string {
+export function plurality (preferenceTable: PreferenceTable, allowedChoices: Ballot): string {
     const totals = new Map<string,number>();
     for (const choice of allowedChoices) {
         totals.set(choice, 0);
@@ -362,8 +362,14 @@ function plurality (preferenceTable: PreferenceTable, allowedChoices: Ballot): s
         totals.set(firstChoice, tally + column.count);
     }
     let winner = '';
+    let max = 0;
 
-
+    for (const [choice, tally] of totals) {
+        if (tally > max) {
+            max = tally;
+            winner = choice;
+        }
+    }
 
     return winner;
 }
