@@ -256,7 +256,7 @@ type PreferenceColumn = {
  */
 type PreferenceTable = Map<string, PreferenceColumn>;
 
-type SupportedMethods = "plurality" // | "irv" | "condorcet" | "borda"
+type SupportedMethods = "plurality" | "irv" | "condorcet" | "borda"
 
 
 /**
@@ -279,7 +279,17 @@ function runVote (system: VotingSystem, method: SupportedMethods, ballots: Ballo
     let winner = '';
     switch (method) {
         case "plurality":
-            winner = plurality(preferenceTable);
+            winner = plurality(preferenceTable, allowedChoices);
+        case "irv":
+            winner = irv(preferenceTable, allowedChoices);
+        case "condorcet":
+            winner = condorcet(preferenceTable, allowedChoices);
+        case "borda":
+            winner = borda(preferenceTable, allowedChoices);
+    }
+
+    if (winner === '') {
+        throw new Error("No winner found");
     }
 
     return winner;
@@ -301,10 +311,32 @@ function runVote (system: VotingSystem, method: SupportedMethods, ballots: Ballo
 function makePreferenceTable(votingSystem: VotingSystem, ballots: Ballots, allowedChoices: Ballot): PreferenceTable {
     const table =  new Map<string,PreferenceColumn>();
 
-    for (const ballot of ballots) {
-
+    for (const [playerID, ballot] of ballots) {
+        if (!isAllowed(ballot, allowedChoices)) {
+            throw new Error("Invalid ballot found");
+        }
+        const player = votingSystem.getPlayer(playerID);
+        const key = ballot.join(",")
+        const column = table.get(key) ?? { count: 0, ballot: ballot};
+        column.count += player.weight;
+        table.set(key, column);
     }
     return table;
+}
+
+function isAllowed (ballot: Ballot, allowedChoices: Ballot): boolean {
+    if (ballot.length !== allowedChoices.length) {
+        return false;
+    }
+    const arr1 = ballot.toSorted();
+    const arr2 = allowedChoices.toSorted();
+
+    for (let i=0; i<ballot.length; i++) {
+        if (arr1[i] !== arr2[i]) {
+            return false;
+        }
+    }
+    return true;
 }
 
 // todo
@@ -316,8 +348,24 @@ function makePreferenceTable(votingSystem: VotingSystem, ballots: Ballots, allow
  * 
  * @returns {string} the winner of the election
  */
-function plurality (preferenceTable: PreferenceTable): string {
-    return '';
+function plurality (preferenceTable: PreferenceTable, allowedChoices: Ballot): string {
+    const totals = new Map<string,number>();
+    for (const choice of allowedChoices) {
+        totals.set(choice, 0);
+    }
+    for (const [key, column] of preferenceTable) {
+        if (!isAllowed(column.ballot, allowedChoices)) {
+            throw new Error("Invalid ballot found");
+        }
+        const firstChoice = column.ballot[0];
+        let tally = totals.get(firstChoice) ?? 0;
+        totals.set(firstChoice, tally + column.count);
+    }
+    let winner = '';
+
+
+
+    return winner;
 }
 
 /**
@@ -327,8 +375,8 @@ function plurality (preferenceTable: PreferenceTable): string {
  * 
  * @returns {string} the winner of the election
  */
-function condorcet () {
-
+function condorcet (preferenceTable: PreferenceTable, allowedChoices: Ballot): string {
+    return '';
 }
 
 /**
@@ -338,8 +386,8 @@ function condorcet () {
  * 
  * @returns {string} the winner of the election
  */
-function borda () {
-
+function borda (preferenceTable: PreferenceTable, allowedChoices: Ballot): string {
+    return '';
 }
 
 /**
@@ -349,6 +397,6 @@ function borda () {
  * 
  * @returns {string} the winner of the election
  */
-function irv () {
-
+function irv (preferenceTable: PreferenceTable, allowedChoices: Ballot): string {
+    return '';
 }
