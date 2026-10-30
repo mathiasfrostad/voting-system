@@ -57,11 +57,11 @@ class VotingSystem {
             return;
         }
         for (const player of playersArray) {
-            if (this.players.has(player.id)) {
+            if (this.players.has(player.getId())) {
                 throw new Error("A VotingSystem must not contain duplicate Player ids");
             }
-            this.players.set(player.id, player);
-            this.totalVotes += player.weight;
+            this.players.set(player.getId(), player);
+            this.totalVotes += player.getWeight();
         }
     
         if (quota === undefined) {
@@ -119,7 +119,11 @@ class VotingSystem {
         if (this.players.has(toAdd.getId())) {
             return err("A VotingSystem must not contain duplicate Player ids");
         }
-        this.safeChangeSystem(toAdd.getWeight(), quota, quorum);
+        try {
+            this.safeChangeSystem(toAdd.getWeight(), quota, quorum);
+        } catch (error) {
+            return err(String(error));
+        }
         this.players.set(toAdd.getId(), toAdd);
         return ok(undefined);
     }
@@ -133,13 +137,14 @@ class VotingSystem {
      * @param {Player} players the players to add to this system
      * @throws errors if invariants are broken
      */
-    removePlayer (idToRemove: Player['id'], quota: number = this.quota, quorum: number = this.quorum): void {
+    removePlayer (idToRemove: Player['id'], quota: number = this.quota, quorum: number = this.quorum): Result<void,string> {
         const playerToChange = this.players.get(idToRemove);
         if (playerToChange === undefined) {
-            throw new Error("Player not present in the VotingSystem");
+            return err("Player not present in the VotingSystem");
         }
-        this.safeChangeSystem((playerToChange.weight)*(-1), quota, quorum);
+        this.safeChangeSystem((playerToChange.getWeight())*(-1), quota, quorum);
         this.players.delete(idToRemove);
+        return ok(undefined);
     }
 
     /**
@@ -154,52 +159,59 @@ class VotingSystem {
      * @param {VotingSystem} votingSystem the voting system to add the player to
      *
      */
-    changePlayer (idToChange: Player['id'], newWeight?: number, newName?: string, quota: number = this.quota, quorum: number = this.quorum): void {
+    changePlayer (idToChange: Player['id'], newWeight?: number, newName?: string, quota: number = this.quota, quorum: number = this.quorum): Result<void,string> {
         
         const playerToChange = this.players.get(idToChange);
         if (playerToChange === undefined) {
-            throw new Error("Player not present in the VotingSystem");
+            return err("Player not present in the VotingSystem");
         }
 
         if (newWeight !== undefined) {
             if (newWeight <= 0) {
-                throw new Error("A Player's weight must be > 0");
+                return err("A Player's weight must be > 0");
             }
             if (newWeight % 1 !== 0) {
-                throw new Error("A Player's weight must be a whole number");
+                return err("A Player's weight must be a whole number");
             }
-            this.safeChangeSystem((newWeight - playerToChange.weight), quota, quorum);
+            this.safeChangeSystem((newWeight - playerToChange.getWeight()), quota, quorum);
         }
 
         this.players.set(idToChange, new Player(
             idToChange,
-            newName ?? playerToChange.name,
-            newWeight ?? playerToChange.weight,
+            newName ?? playerToChange.getName(),
+            newWeight ?? playerToChange.getWeight(),
         ));
+        return ok(undefined);
     }
 
     // finds and returns the player object in this voting system with the given player id
-    getPlayer (id: Player['id']): Player {
+    getPlayer (id: Player['id']): Result<Player, string> {
         const toFind = this.players.get(id);
         if (toFind === undefined) {
-            throw new Error("Player not present in the VotingSystem");
+            return err("Player not present in the VotingSystem");
         }
-        return toFind;
+        return ok(toFind);
     }
 
     // returns the vote share of the given player id in this system
     // rounded to 1 decimal place and formatted as a string
-    getVoteShare (id: Player['id']): string {
+    getVoteShare (id: Player['id']): Result<string, string> {
         const toFind = this.getPlayer(id);
-        return (toFind.weight/this.totalVotes).toFixed(1);
+        if (toFind.ok === false) {
+            return err(toFind.error);
+        }
+        return ok((toFind.value.getWeight()/this.totalVotes).toFixed(1));
     }
 
     // determines if the given player id is a dictator in this voting system
     // true if they can pass any resolution they want
     // false if they need anyone else in the voting system
-    isDictator (id: Player['id']): boolean {
+    isDictator (id: Player['id']): Result<boolean, string> {
         const toFind = this.getPlayer(id);
-        return toFind.weight >= this.quota && toFind.weight >= this.quorum;
+        if (toFind.ok === false) {
+            return err(toFind.error);
+        }
+        return ok(toFind.value.getWeight() >= this.quota && toFind.value.getWeight() >= this.quorum);
     }
 
     hasVeto () {
@@ -265,7 +277,7 @@ type PreferenceTable = Map<string, PreferenceColumn>;
 
 type SupportedMethods = "plurality" | "irv" | "condorcet" | "borda"
 
-
+// todo: enforce quorum?
 /**
  * Runs a vote/election based on the votingSystem, ballots, and selected method
  * This method will be strict and fragile for now, perhaps we can make it more felxible later
@@ -322,10 +334,14 @@ function makePreferenceTable(votingSystem: VotingSystem, ballots: Ballots, allow
         if (!isAllowed(ballot, allowedChoices)) {
             throw new Error("Invalid ballot found");
         }
-        const player = votingSystem.getPlayer(playerID);
+        const playerResult = votingSystem.getPlayer(playerID);
+        if (playerResult.ok === false) {
+            throw new Error("Player not present in the VotingSystem");
+        }
+        const player = playerResult.value;
         const key = ballot.join(",")
         const column = table.get(key) ?? { count: 0, ballot: ballot};
-        column.count += player.weight;
+        column.count += player.getWeight();
         table.set(key, column);
     }
     return table;
@@ -346,7 +362,7 @@ function isAllowed (ballot: Ballot, allowedChoices: Ballot): boolean {
     return true;
 }
 
-// todo
+// todo: enforce quorum?
 /**
  * takes a preference table and decides the winner based on plurality rules
  * only considers the first choices, the option with the most first choices is the winner
