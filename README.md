@@ -85,7 +85,42 @@ They also brought up questions about how voters would be identified. I said that
 * Given any working system, when I run a plurality election including a ballot from a voter who is not a member of the system, then an error is reported and no winner is returned.
 * Given ballots where the top two options are evenly tied for first place, when I run a plurality election, then the election reports a single winner or reports that no single winner exists, but it never returns two winners. (How ties are handled is left to the implementation; handling of ballots with no usable first choice is likewise left unspecified.)
 
-### Project Specification
+### Story 5: Saving State
+#### Statement:
+>As a user, I want to have the voting systems and players I make saved so my work is not lost if the server restarts
+#### Success Criteria:
+- Given a running server, when I make a new voting system, then its data is saved to on the server
+- Given I modify a voting system (or the players inside), when it's changed, then the changes are saved to the server
+- Given a save file containing voting systems, when I restart the server, then the data is still in on the server after startup
+#### Error Criteria:
+-  Given a save file that cannot be written, when I try to change the system, then the server reports a 500 error and the change is not applied
+### Story 6: Loading and Restoring State
+#### Statement:
+>As a user, I want my previously saved voting systems to be loaded and restored so that I can pick up where I left off after a server restart
+#### Success Criteria:
+- Given a save file with a voting system containing players, when the server starts, then the players are still inside with the same id, name, and weight
+- Given no save file at all, when the server starts, then the system starts empty and I can add players normally
+#### Error Criteria:
+-  Given a save file that is not valid JSON, when the server starts, then the server reports an error and does not load broken data.
+- Given a save file containing data that would break the voting systems invariants (for example, a player with a negative weight or a duplicate ID), when the server starts, then the file is refused and the system starts empty
+
+### Story 7: Veto Power
+#### Statement:
+>As a user, I want to be able to calculate if the given player has veto power in this system
+#### Success Criteria:
+- Given a voting system in which player 1 has veto power, when I ask if they have veto power, then it is determined to be true
+- Given a voting system in which player 2 does not have veto power, when I ask if they have veto power, then it is determined to be false
+
+### Story 8: Borda Count
+#### Statement:
+>As a user, I want to be able to run an election/vote with the Borda count method
+#### Success Criteria:
+- Given a voting system with players and their ballots on a choice, when the Borda count is run, then a winner is determined
+#### Error Criteria:
+-  Given a tie, when there is a tie, then there is no winner found
+
+
+## Project Specification
 
 The project specifications can be found in [ELMS](https://elms.ltic.ubc.ca/#/2026w1/cpsc-210/project).
 
@@ -94,4 +129,3 @@ The project specifications can be found in [ELMS](https://elms.ltic.ubc.ca/#/202
 The mechanics of working with this repository can be found in [DEV.md](DEV.md).
 
 For Phase 1 you will mainly edit this file and add new model files to your `src/` directory and test files in your `test/` directory.Most of the provided files will be used in Phase 2 and Phase 3 (specifically the Framework files, described in [FRAMEWORK.md](FRAMEWORK.md)). 
-

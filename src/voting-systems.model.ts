@@ -363,12 +363,17 @@ export function plurality (preferenceTable: PreferenceTable, allowedChoices: Bal
     }
     let winner = '';
     let max = 0;
+    let prevMax = 0;
 
     for (const [choice, tally] of totals) {
-        if (tally > max) {
+        if (tally >= max) {
+            prevMax = max;
             max = tally;
             winner = choice;
         }
+    }
+    if (prevMax >= max) {
+        throw new Error("Tie")
     }
 
     return winner;
