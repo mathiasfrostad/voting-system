@@ -6,7 +6,7 @@ import { err, Option, ok, Result, warn } from "./result";
  * INVARIANTS:
  * - weight % 1 === 0 && weight > 0
  */
-class Player {
+export class Player {
     private id: string;
     private name: string;
     private weight: number;
@@ -44,7 +44,7 @@ class Player {
  * - quota and quorum are whole numbers
  * - total_votes = the total votes of all players, must be positive and non-zero
  */
-class VotingSystem {
+export class VotingSystem {
     private players = new Map<Player['id'], Player>();
     private totalVotes: number = 0;
     private quota: number;
