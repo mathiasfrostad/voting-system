@@ -1,3 +1,4 @@
+import { err, Option, ok, Result, warn } from "./result";
 
 /**
  * A single player in a voting system
@@ -6,9 +7,9 @@
  * - weight % 1 === 0 && weight > 0
  */
 class Player {
-    id: string;
-    name: string;
-    weight: number;
+    private id: string;
+    private name: string;
+    private weight: number;
 
     constructor (id: string, name: string = "Player", weight: number = 1) {
         this.id = id;
@@ -22,8 +23,9 @@ class Player {
         }
         this.weight = weight;
     }
-
-
+    getId(): string { return this.id; }
+    getName(): string { return this.name; }
+    getWeight(): number { return this.weight; }
 }
 
 /**
@@ -43,10 +45,10 @@ class Player {
  * - total_votes = the total votes of all players, must be positive and non-zero
  */
 class VotingSystem {
-    players = new Map<Player['id'], Player>();
-    totalVotes: number = 0;
-    quota: number;
-    quorum: number;
+    private players = new Map<Player['id'], Player>();
+    private totalVotes: number = 0;
+    private quota: number;
+    private quorum: number;
 
     constructor (playersArray: Player[], quota?: number, quorum?: number) {
         if (playersArray.length === 0) {
@@ -76,6 +78,10 @@ class VotingSystem {
         this.quota = quota;
         this.quorum = quorum;
     }
+    getPlayers(): Map<Player['id'], Player> { return this.players; }
+    getTotalVotes(): number { return this.totalVotes; }
+    getQuota(): number { return this.quota; }
+    getQuorum(): number { return this.quorum; }
 
     /**
      * helper to safely update the quota and quorum given a weightToAdd to the totalVotes
@@ -109,12 +115,13 @@ class VotingSystem {
      * @param {Player} players the players to add to this system
      * @throws errors if invariants are broken
      */
-    addPlayer (toAdd: Player, quota: number = this.quota, quorum: number = this.quorum): void {
-        if (this.players.has(toAdd.id)) {
-            throw new Error("A VotingSystem must not contain duplicate Player ids");
+    addPlayer (toAdd: Player, quota: number = this.quota, quorum: number = this.quorum): Result<void,string> {
+        if (this.players.has(toAdd.getId())) {
+            return err("A VotingSystem must not contain duplicate Player ids");
         }
-        this.safeChangeSystem(toAdd.weight, quota, quorum);
-        this.players.set(toAdd.id, toAdd);
+        this.safeChangeSystem(toAdd.getWeight(), quota, quorum);
+        this.players.set(toAdd.getId(), toAdd);
+        return ok(undefined);
     }
 
     /**

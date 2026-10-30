@@ -1,3 +1,5 @@
+// this file is old and retired now, just keeping it here for reference
+
 import { err, Option, ok, Result, warn } from "./result";
 
 /**
