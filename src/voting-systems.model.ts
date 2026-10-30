@@ -42,7 +42,8 @@ export class Player {
  * - total votes >= quota > total_votes / 2
  * - 0 <= quorum <= total_votes
  * - quota and quorum are whole numbers
- * - total_votes = the total votes of all players, must be positive and non-zero
+ * - an empty system has total votes, quota, and quorum equal to zero
+ * - a non-empty system has positive total votes
  */
 export class VotingSystem {
     private players = new Map<Player['id'], Player>();
@@ -94,6 +95,11 @@ export class VotingSystem {
     getQuorum(): number { return this.quorum; }
 
     changeSettings(quota: number, quorum: number): Result<void, string> {
+        if (this.totalVotes === 0) {
+            return quota === 0 && quorum === 0
+                ? ok(undefined)
+                : err("An empty system must have quota and quorum set to 0");
+        }
         try {
             this.safeChangeSystem(0, quota, quorum);
             return ok(undefined);
@@ -139,7 +145,10 @@ export class VotingSystem {
             return err("A VotingSystem must not contain duplicate Player ids");
         }
         const newTotal = this.totalVotes + toAdd.getWeight();
-        const newQuota = quota ?? (this.totalVotes === 0 ? Math.floor(newTotal / 2) + 1 : this.quota);
+        const defaultQuota = this.quota > Math.floor(newTotal / 2) && this.quota <= newTotal
+            ? this.quota
+            : Math.floor(newTotal / 2) + 1;
+        const newQuota = quota ?? defaultQuota;
         const newQuorum = quorum ?? this.quorum;
         try {
             this.safeChangeSystem(toAdd.getWeight(), newQuota, newQuorum);
@@ -165,7 +174,17 @@ export class VotingSystem {
             return err("Player not present in the VotingSystem");
         }
         if (this.players.size === 1) {
-            return err("A VotingSystem must contain at least one Player");
+            if (quota !== 0 && quota !== this.quota) {
+                return err("An empty system must have quota and quorum set to 0");
+            }
+            if (quorum !== 0 && quorum !== this.quorum) {
+                return err("An empty system must have quota and quorum set to 0");
+            }
+            this.players.delete(idToRemove);
+            this.totalVotes = 0;
+            this.quota = 0;
+            this.quorum = 0;
+            return ok(undefined);
         }
         try {
             this.safeChangeSystem((playerToChange.getWeight())*(-1), quota, quorum);
@@ -233,7 +252,7 @@ export class VotingSystem {
         if (toFind.ok === false) {
             return err(toFind.error);
         }
-        return ok((toFind.value.getWeight()/this.totalVotes).toFixed(1));
+        return ok(((toFind.value.getWeight() / this.totalVotes) * 100).toFixed(1));
     }
 
     // determines if the given player id is a dictator in this voting system

@@ -46,7 +46,7 @@ describe("Story 1: create and edit the singleton voting system", () => {
 		expect((await call(service, "GET", "/system")).body).to.deep.equal({
 			totalVotes: 3,
 			quota: 2,
-			quorum: 3,
+			quorum: 0,
 			players: [{ id: "alice", name: "Alicia", weight: 3 }],
 		});
 	});
@@ -131,6 +131,14 @@ describe("Story 4: run plurality election", () => {
 			method: "plurality", ballots: { ghost: ["yes", "no"] }, allowedChoices: ["yes", "no"],
 		});
 		expect(unknown.status).to.equal(400);
+		const tieSystem = await newService();
+		await call(tieSystem, "POST", "/players", { id: "one", name: "One", weight: 2 });
+		await call(tieSystem, "POST", "/players", { id: "two", name: "Two", weight: 2 });
+		const tie = await call(tieSystem, "POST", "/elections", {
+			method: "plurality", ballots: { one: ["yes", "no"], two: ["no", "yes"] }, allowedChoices: ["yes", "no"],
+		});
+		expect(tie.status).to.equal(400);
+		expect(tie.body).to.have.property("error");
 		await call(service, "PUT", "/system/settings", { quota: 4, quorum: 0 });
 		const quotaFailure = await call(service, "POST", "/elections", {
 			method: "plurality", ballots: { alice: ["yes", "no"], bob: ["no", "yes"] }, allowedChoices: ["yes", "no"],

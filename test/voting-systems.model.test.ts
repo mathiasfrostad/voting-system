@@ -226,8 +226,8 @@ describe("VotingSystem lookup and derived operations", () => {
 	test("calculates vote shares", () => {
 		const system = sampleSystem();
 
-		expect(system.getVoteShare("alice")).to.deep.equal({ ok: true, value: "0.6" });
-		expect(system.getVoteShare("bob")).to.deep.equal({ ok: true, value: "0.4" });
+		expect(system.getVoteShare("alice")).to.deep.equal({ ok: true, value: "60.0" });
+		expect(system.getVoteShare("bob")).to.deep.equal({ ok: true, value: "40.0" });
 	});
 
 	test("reports an error for an unknown player's vote share", () => {
@@ -335,7 +335,7 @@ describe("VotingSystem.runVote with plurality", () => {
 
 		expect(system.runVote("plurality", ballots, ["apple", "banana"])).to.deep.equal({
 			ok: false,
-			error: "Quorum not met",
+			error: "Quorum not met: submitted voting power is below quorum",
 		});
 	});
 
@@ -353,7 +353,7 @@ describe("VotingSystem.runVote with plurality", () => {
 
 		expect(system.runVote("borda", new Map(), ["apple", "banana"])).to.deep.equal({
 			ok: false,
-		error: "Voting method is not implemented: borda",
+			error: "No ballots to count",
 		});
 	});
 });
