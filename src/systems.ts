@@ -1,364 +1,364 @@
-// this file is old and retired now, just keeping it here for reference
+// // this file is old and retired now, just keeping it here for reference
 
-import { err, Option, ok, Result, warn } from "./result";
+// import { err, Option, ok, Result, warn } from "./result";
 
-/**
- * A single player in a voting system
- *
- * INVARIANTS:
- * - weight % 1 === 0 && weight > 0
- */
-export type Player = {
-    id: number
-	name: string;
-	weight: number;
-};
+// /**
+//  * A single player in a voting system
+//  *
+//  * INVARIANTS:
+//  * - weight % 1 === 0 && weight > 0
+//  */
+// export type Player = {
+//     id: number
+// 	name: string;
+// 	weight: number;
+// };
 
-/**
- * A voting system composed of players
- *
- * Each player has a name, id, and voting weight
- * non-weighted voting systems are actually a subset of weighted voting systems in which all players have equal weight
- * voting systems without a quorum do not exist
- * if quorum = 0 then the decision is based on the preferences of whoever decides to vote
- * if quorum = totalVotes then all players must be present for a vote to pass
- *
- * INVARIANTS:
- * - a voting system must contain at least one player
- * - the id of each player is unique
- * - total votes >= quota > total_votes / 2
- * - 0 <= quorum <= total_votes
- * - quota and quorum are whole numbers
- * - total_votes = the total votes of all players, must be positive and non-zero
- */
-export type VotingSystem = {
-	players: Map<number, Player>; // number is player id, maps to the Player object
-	totalVotes: number;
-	quota: number;
-	quorum: number;
-};
+// /**
+//  * A voting system composed of players
+//  *
+//  * Each player has a name, id, and voting weight
+//  * non-weighted voting systems are actually a subset of weighted voting systems in which all players have equal weight
+//  * voting systems without a quorum do not exist
+//  * if quorum = 0 then the decision is based on the preferences of whoever decides to vote
+//  * if quorum = totalVotes then all players must be present for a vote to pass
+//  *
+//  * INVARIANTS:
+//  * - a voting system must contain at least one player
+//  * - the id of each player is unique
+//  * - total votes >= quota > total_votes / 2
+//  * - 0 <= quorum <= total_votes
+//  * - quota and quorum are whole numbers
+//  * - total_votes = the total votes of all players, must be positive and non-zero
+//  */
+// export type VotingSystem = {
+// 	players: Map<number, Player>; // number is player id, maps to the Player object
+// 	totalVotes: number;
+// 	quota: number;
+// 	quorum: number;
+// };
 
-/**
- * Creates a new Player while holding the Player invariant
- *
- * @param {number} id the Player's unique id
- * @param {string} name the Player's name
- * @param {number} weight the Player's voting weight
- *
- * @returns {Result<Player, string>} ok: true when weight > 0 or ok: false when weight <= 0
- */
-export function makePlayer(id: number, name: string, weight: number): Result<Player, string> {
-	if (weight <= 0) {
-		return err("A Player's weight must be > 0");
-	}
-	if (weight % 1 !== 0) {
-		return err("A Player's weight must be a whole number");
-	}
-	return ok({ id: id, name: name, weight: weight });
-}
+// /**
+//  * Creates a new Player while holding the Player invariant
+//  *
+//  * @param {number} id the Player's unique id
+//  * @param {string} name the Player's name
+//  * @param {number} weight the Player's voting weight
+//  *
+//  * @returns {Result<Player, string>} ok: true when weight > 0 or ok: false when weight <= 0
+//  */
+// export function makePlayer(id: number, name: string, weight: number): Result<Player, string> {
+// 	if (weight <= 0) {
+// 		return err("A Player's weight must be > 0");
+// 	}
+// 	if (weight % 1 !== 0) {
+// 		return err("A Player's weight must be a whole number");
+// 	}
+// 	return ok({ id: id, name: name, weight: weight });
+// }
 
-/**
- * Creates a new Voting System while holding the invariants, trusts that Players weights are valid
- *
- * @param {Player[]} players the players to add to this system
- * @param {number | undefined} quota the quota of the voting system, defaults to just above 50% of total votes
- * @param {number | undefined} quorum the quorum of the voting system, defaults to 0
- *
- * @returns {Result<VotingSystem, string>} ok: true when invariants are held or ok: false when they are broken
- */
-export function makeVotingSystem(
-	playersArray: Player[],
-	quota?: number,
-	quorum?: number,
-): Result<VotingSystem, string> {
-	if (playersArray.length <= 0) {
-		return err("A VotingSystem must contain at least 1 Player");
-	}
-	let totalVotes: number = 0;
-	const playersMap: Map<number, Player> = new Map();
-	for (const player of playersArray) {
-		if (playersMap.has(player.id)) {
-			return err("A VotingSystem must not contain duplicate Player ids");
-		}
-		playersMap.set(player.id, player);
-		totalVotes += player.weight;
-	}
+// /**
+//  * Creates a new Voting System while holding the invariants, trusts that Players weights are valid
+//  *
+//  * @param {Player[]} players the players to add to this system
+//  * @param {number | undefined} quota the quota of the voting system, defaults to just above 50% of total votes
+//  * @param {number | undefined} quorum the quorum of the voting system, defaults to 0
+//  *
+//  * @returns {Result<VotingSystem, string>} ok: true when invariants are held or ok: false when they are broken
+//  */
+// export function makeVotingSystem(
+// 	playersArray: Player[],
+// 	quota?: number,
+// 	quorum?: number,
+// ): Result<VotingSystem, string> {
+// 	if (playersArray.length <= 0) {
+// 		return err("A VotingSystem must contain at least 1 Player");
+// 	}
+// 	let totalVotes: number = 0;
+// 	const playersMap: Map<number, Player> = new Map();
+// 	for (const player of playersArray) {
+// 		if (playersMap.has(player.id)) {
+// 			return err("A VotingSystem must not contain duplicate Player ids");
+// 		}
+// 		playersMap.set(player.id, player);
+// 		totalVotes += player.weight;
+// 	}
 
-	if (quota === undefined) {
-		quota = Math.floor(totalVotes / 2) + 1;
-	} else if (quota % 1 !== 0 || quota > totalVotes || quota <= Math.floor(totalVotes / 2)) {
-		return err("Quota must be a whole number, less than the total votes, and more than half of the total votes");
-	}
+// 	if (quota === undefined) {
+// 		quota = Math.floor(totalVotes / 2) + 1;
+// 	} else if (quota % 1 !== 0 || quota > totalVotes || quota <= Math.floor(totalVotes / 2)) {
+// 		return err("Quota must be a whole number, less than the total votes, and more than half of the total votes");
+// 	}
 
-	if (quorum === undefined) {
-		quorum = 0;
-	} else if (quorum % 1 !== 0 || quorum > totalVotes || quorum < 0) {
-		return err("Quorum must be a whole number, from 0 up to the total votes of the system");
-	}
+// 	if (quorum === undefined) {
+// 		quorum = 0;
+// 	} else if (quorum % 1 !== 0 || quorum > totalVotes || quorum < 0) {
+// 		return err("Quorum must be a whole number, from 0 up to the total votes of the system");
+// 	}
 
-	return ok({ players: playersMap, totalVotes: totalVotes, quota: quota, quorum: quorum });
-}
+// 	return ok({ players: playersMap, totalVotes: totalVotes, quota: quota, quorum: quorum });
+// }
 
-/**
- * modifies a VotingSystem in place while holding the invariants
- * adds a player to the given system
- * trusts that Players weights are valid
- * updates the voting system's totalVotes property
- * 
- *
- * @param {Player} players the players to add to this system
- * @param {VotingSystem} votingSystem the voting system to add the player to
- *
- * @returns {Result<void, string>} ok: true when invariants are held or ok: false when they are broken
- */
-export function addPlayer(toAdd: Player, votingSystem: VotingSystem, newQuota?: number, newQuorum?: number): Result<void, string> {
-	// Ok I realise now that this new quota and new quorum functionality might be best left to separate functions
-/* GENAI DISCLOSURE: Start Code Generated by Muse Spark on 2026-10-03 */
-	if (votingSystem.players.has(toAdd.id)) {
-		return err("A VotingSystem must not contain duplicate Player ids");
-	}
-	const newTotal = votingSystem.totalVotes + toAdd.weight;
-	const quota = newQuota ?? votingSystem.quota;
-	if (quota % 1 !== 0 || quota > newTotal || quota <= Math.floor(newTotal / 2)) {
-		return err("Quota must be a whole number, less than the total votes, and more than half of the total votes");
-	}
-	const quorum = newQuorum ?? votingSystem.quorum;
-	if (quorum % 1 !== 0 || quorum > newTotal || quorum < 0) {
-		return err("Quorum must be a whole number, from 0 up to the total votes of the system");
-	}
-	votingSystem.players.set(toAdd.id, toAdd);
-	votingSystem.totalVotes = newTotal;
-	votingSystem.quota = quota;
-	votingSystem.quorum = quorum;
-	return ok(undefined);
-/* GENAI DISCLOSURE: End Code Generated by Muse Spark on 2026-10-03 */
-}
+// /**
+//  * modifies a VotingSystem in place while holding the invariants
+//  * adds a player to the given system
+//  * trusts that Players weights are valid
+//  * updates the voting system's totalVotes property
+//  * 
+//  *
+//  * @param {Player} players the players to add to this system
+//  * @param {VotingSystem} votingSystem the voting system to add the player to
+//  *
+//  * @returns {Result<void, string>} ok: true when invariants are held or ok: false when they are broken
+//  */
+// export function addPlayer(toAdd: Player, votingSystem: VotingSystem, newQuota?: number, newQuorum?: number): Result<void, string> {
+// 	// Ok I realise now that this new quota and new quorum functionality might be best left to separate functions
+// /* GENAI DISCLOSURE: Start Code Generated by Muse Spark on 2026-10-03 */
+// 	if (votingSystem.players.has(toAdd.id)) {
+// 		return err("A VotingSystem must not contain duplicate Player ids");
+// 	}
+// 	const newTotal = votingSystem.totalVotes + toAdd.weight;
+// 	const quota = newQuota ?? votingSystem.quota;
+// 	if (quota % 1 !== 0 || quota > newTotal || quota <= Math.floor(newTotal / 2)) {
+// 		return err("Quota must be a whole number, less than the total votes, and more than half of the total votes");
+// 	}
+// 	const quorum = newQuorum ?? votingSystem.quorum;
+// 	if (quorum % 1 !== 0 || quorum > newTotal || quorum < 0) {
+// 		return err("Quorum must be a whole number, from 0 up to the total votes of the system");
+// 	}
+// 	votingSystem.players.set(toAdd.id, toAdd);
+// 	votingSystem.totalVotes = newTotal;
+// 	votingSystem.quota = quota;
+// 	votingSystem.quorum = quorum;
+// 	return ok(undefined);
+// /* GENAI DISCLOSURE: End Code Generated by Muse Spark on 2026-10-03 */
+// }
 
-/**
- * modifies a VotingSystem in place while holding the invariants
- * changes a player's weight or name in the given system
- * trusts that Players weights are valid
- * updates the voting system's totalVotes property
- * 
- * 
- *
- * @param {Player} players the players to add to this system
- * @param {VotingSystem} votingSystem the voting system to add the player to
- *
- * @returns {Result<void, string>} ok: true when invariants are held or ok: false when they are broken
- */
-export function changePlayer(toChange: Player['id'], votingSystem: VotingSystem, newName?: string, newWeight?: number, newQuota?: number, newQuorum?: number): Result<void, string> {
-/* GENAI DISCLOSURE: Start Code Generated by Muse Spark on 2026-10-03 */
-	const existing = votingSystem.players.get(toChange);
-	if (existing === undefined) {
-		return err("Player not present in the VotingSystem");
-	}
-	const weight = newWeight ?? existing.weight;
-	if (weight <= 0) {
-		return err("A Player's weight must be > 0");
-	}
-	if (!Number.isInteger(weight)) {
-		return err("A Player's weight must be a whole number");
-	}
-	const newTotal = votingSystem.totalVotes - existing.weight + weight;
-	const quota = newQuota ?? votingSystem.quota;
-	if (quota % 1 !== 0 || quota > newTotal || quota <= Math.floor(newTotal / 2)) {
-		return err("Quota must be a whole number, less than the total votes, and more than half of the total votes");
-	}
-	const quorum = newQuorum ?? votingSystem.quorum;
-	if (quorum % 1 !== 0 || quorum > newTotal || quorum < 0) {
-		return err("Quorum must be a whole number, from 0 up to the total votes of the system");
-	}
-	votingSystem.players.set(toChange, { id: existing.id, name: newName ?? existing.name, weight: weight });
-	votingSystem.totalVotes = newTotal;
-	votingSystem.quota = quota;
-	votingSystem.quorum = quorum;
-	return ok(undefined);
-/* GENAI DISCLOSURE: End Code Generated by Muse Spark on 2026-10-03 */
-}
+// /**
+//  * modifies a VotingSystem in place while holding the invariants
+//  * changes a player's weight or name in the given system
+//  * trusts that Players weights are valid
+//  * updates the voting system's totalVotes property
+//  * 
+//  * 
+//  *
+//  * @param {Player} players the players to add to this system
+//  * @param {VotingSystem} votingSystem the voting system to add the player to
+//  *
+//  * @returns {Result<void, string>} ok: true when invariants are held or ok: false when they are broken
+//  */
+// export function changePlayer(toChange: Player['id'], votingSystem: VotingSystem, newName?: string, newWeight?: number, newQuota?: number, newQuorum?: number): Result<void, string> {
+// /* GENAI DISCLOSURE: Start Code Generated by Muse Spark on 2026-10-03 */
+// 	const existing = votingSystem.players.get(toChange);
+// 	if (existing === undefined) {
+// 		return err("Player not present in the VotingSystem");
+// 	}
+// 	const weight = newWeight ?? existing.weight;
+// 	if (weight <= 0) {
+// 		return err("A Player's weight must be > 0");
+// 	}
+// 	if (!Number.isInteger(weight)) {
+// 		return err("A Player's weight must be a whole number");
+// 	}
+// 	const newTotal = votingSystem.totalVotes - existing.weight + weight;
+// 	const quota = newQuota ?? votingSystem.quota;
+// 	if (quota % 1 !== 0 || quota > newTotal || quota <= Math.floor(newTotal / 2)) {
+// 		return err("Quota must be a whole number, less than the total votes, and more than half of the total votes");
+// 	}
+// 	const quorum = newQuorum ?? votingSystem.quorum;
+// 	if (quorum % 1 !== 0 || quorum > newTotal || quorum < 0) {
+// 		return err("Quorum must be a whole number, from 0 up to the total votes of the system");
+// 	}
+// 	votingSystem.players.set(toChange, { id: existing.id, name: newName ?? existing.name, weight: weight });
+// 	votingSystem.totalVotes = newTotal;
+// 	votingSystem.quota = quota;
+// 	votingSystem.quorum = quorum;
+// 	return ok(undefined);
+// /* GENAI DISCLOSURE: End Code Generated by Muse Spark on 2026-10-03 */
+// }
 
-/**
- * modifies a VotingSystem in place while holding the invariants
- * removes a player to the given system
- * trusts that Players weights are valid
- * updates the voting system's totalVotes property
- * 
- *
- * @param {Player} players the players to add to this system
- * @param {VotingSystem} votingSystem the voting system to add the player to
- *
- * @returns {Result<void, string>} ok: true when invariants are held or ok: false when they are broken
- */
-export function removePlayer(toRemove: Player['id'], votingSystem: VotingSystem, newQuota?: number, newQuorum?: number): Result<void, string> {
-/* GENAI DISCLOSURE: Start Code Generated by Muse Spark on 2026-10-03 */
-	const existing = votingSystem.players.get(toRemove);
-	if (existing === undefined) {
-		return err("Player not present in the VotingSystem");
-	}
-	if (votingSystem.players.size <= 1) {
-		return err("A VotingSystem must contain at least 1 Player");
-	}
-	const newTotal = votingSystem.totalVotes - existing.weight;
-	const quota = newQuota ?? votingSystem.quota;
-	if (quota % 1 !== 0 || quota > newTotal || quota <= Math.floor(newTotal / 2)) {
-		return err("Quota must be a whole number, less than the total votes, and more than half of the total votes");
-	}
-	const quorum = newQuorum ?? votingSystem.quorum;
-	if (quorum % 1 !== 0 || quorum > newTotal || quorum < 0) {
-		return err("Quorum must be a whole number, from 0 up to the total votes of the system");
-	}
-	votingSystem.players.delete(toRemove);
-	votingSystem.totalVotes = newTotal;
-	votingSystem.quota = quota;
-	votingSystem.quorum = quorum;
-	return ok(undefined);
-/* GENAI DISCLOSURE: End Code Generated by Muse Spark on 2026-10-03 */
-}
+// /**
+//  * modifies a VotingSystem in place while holding the invariants
+//  * removes a player to the given system
+//  * trusts that Players weights are valid
+//  * updates the voting system's totalVotes property
+//  * 
+//  *
+//  * @param {Player} players the players to add to this system
+//  * @param {VotingSystem} votingSystem the voting system to add the player to
+//  *
+//  * @returns {Result<void, string>} ok: true when invariants are held or ok: false when they are broken
+//  */
+// export function removePlayer(toRemove: Player['id'], votingSystem: VotingSystem, newQuota?: number, newQuorum?: number): Result<void, string> {
+// /* GENAI DISCLOSURE: Start Code Generated by Muse Spark on 2026-10-03 */
+// 	const existing = votingSystem.players.get(toRemove);
+// 	if (existing === undefined) {
+// 		return err("Player not present in the VotingSystem");
+// 	}
+// 	if (votingSystem.players.size <= 1) {
+// 		return err("A VotingSystem must contain at least 1 Player");
+// 	}
+// 	const newTotal = votingSystem.totalVotes - existing.weight;
+// 	const quota = newQuota ?? votingSystem.quota;
+// 	if (quota % 1 !== 0 || quota > newTotal || quota <= Math.floor(newTotal / 2)) {
+// 		return err("Quota must be a whole number, less than the total votes, and more than half of the total votes");
+// 	}
+// 	const quorum = newQuorum ?? votingSystem.quorum;
+// 	if (quorum % 1 !== 0 || quorum > newTotal || quorum < 0) {
+// 		return err("Quorum must be a whole number, from 0 up to the total votes of the system");
+// 	}
+// 	votingSystem.players.delete(toRemove);
+// 	votingSystem.totalVotes = newTotal;
+// 	votingSystem.quota = quota;
+// 	votingSystem.quorum = quorum;
+// 	return ok(undefined);
+// /* GENAI DISCLOSURE: End Code Generated by Muse Spark on 2026-10-03 */
+// }
 
-/**
- * One player's ballot: options ranked best-first by position in the array.
- * Only the first entry (index 0) counts in plurality elections; lower
- * entries are ignored.
- * e.g. which fruit is best?
- * ['apple', 'banana', 'orange']
- *  1st,     2nd,      3rd
- */
-export type Choice = string[];
+// /**
+//  * One player's ballot: options ranked best-first by position in the array.
+//  * Only the first entry (index 0) counts in plurality elections; lower
+//  * entries are ignored.
+//  * e.g. which fruit is best?
+//  * ['apple', 'banana', 'orange']
+//  *  1st,     2nd,      3rd
+//  */
+// export type Choice = string[];
 
-/**
- * Every submitted ballot, keyed by the voting player's id.
- * e.g. which fruit is best?
- * [
- *     [1234, ['apple', 'banana', 'orange']],
- *     [5678, ['banana', 'orange', 'apple']],
- * ]
- */
-export type Choices = Map<Player['id'], Choice>;
+// /**
+//  * Every submitted ballot, keyed by the voting player's id.
+//  * e.g. which fruit is best?
+//  * [
+//  *     [1234, ['apple', 'banana', 'orange']],
+//  *     [5678, ['banana', 'orange', 'apple']],
+//  * ]
+//  */
+// export type Choices = Map<Player['id'], Choice>;
 
 
-/**
- * Picks the plurality winner from a tally of weighted first-choice votes, 
- * e.g. [['apple', 3], ['banana', 5], ['orange', 7]] -
- * or [['apple', 2], ['banana', 2], ['orange', 5]]
- *
- * @param {Map<string, number>} tally weighted votes per option
- *
- * @returns {Result<string, string>} ok: true with the single winner, or ok: false when the top options tie
- */
-export function pluralityWinner(tally: Map<string, number>): Result<string, string> {
-	// TODO:
-	let winner = "";
-	let best = 0;
-	let tied = false;
-	for (const [option, votes] of tally.entries()) {
-		if (votes === best) {
-			tied = true;
-		}
-		if (votes > best) { 
-			winner = option;
-		}
-	}
-	if (tied) return err("No single winner: the top options are tied");
-	return ok(winner);
-}
+// /**
+//  * Picks the plurality winner from a tally of weighted first-choice votes, 
+//  * e.g. [['apple', 3], ['banana', 5], ['orange', 7]] -
+//  * or [['apple', 2], ['banana', 2], ['orange', 5]]
+//  *
+//  * @param {Map<string, number>} tally weighted votes per option
+//  *
+//  * @returns {Result<string, string>} ok: true with the single winner, or ok: false when the top options tie
+//  */
+// export function pluralityWinner(tally: Map<string, number>): Result<string, string> {
+// 	// TODO:
+// 	let winner = "";
+// 	let best = 0;
+// 	let tied = false;
+// 	for (const [option, votes] of tally.entries()) {
+// 		if (votes === best) {
+// 			tied = true;
+// 		}
+// 		if (votes > best) { 
+// 			winner = option;
+// 		}
+// 	}
+// 	if (tied) return err("No single winner: the top options are tied");
+// 	return ok(winner);
+// }
 
-/**
- * Runs a vote/election
- *
- *
- * @param {VotingSystem} votingSystem the voting system to use
- * @param {Choices} choices the preferences of players in the system
- * @param {Choice} allowedChoices the choices players are allowed to make
- *
- * @returns {Result<string, string>} ok: true when a winner is selected ok: false when something goes wrong
- */
-export function runVote(votingSystem: VotingSystem, choices: Choices, allowedChoices: Choice): Result<string, string> {
-/* GENAI DISCLOSURE: Start Code Generated by Muse Spark on 2026-10-03 */
-	let submitted = 0;
-	for (const [id, sheet] of choices.entries()) {
-		const player = votingSystem.players.get(id);
-		if (player === undefined) return err("Preference table includes a Player not present in the VotingSystem");
-		if (sheet.length > 0 && !allowedChoices.includes(sheet[0])) return err("A ballot's first choice is not listed in the allowed choices");
-		submitted += player.weight;
-	}
+// /**
+//  * Runs a vote/election
+//  *
+//  *
+//  * @param {VotingSystem} votingSystem the voting system to use
+//  * @param {Choices} choices the preferences of players in the system
+//  * @param {Choice} allowedChoices the choices players are allowed to make
+//  *
+//  * @returns {Result<string, string>} ok: true when a winner is selected ok: false when something goes wrong
+//  */
+// export function runVote(votingSystem: VotingSystem, choices: Choices, allowedChoices: Choice): Result<string, string> {
+// /* GENAI DISCLOSURE: Start Code Generated by Muse Spark on 2026-10-03 */
+// 	let submitted = 0;
+// 	for (const [id, sheet] of choices.entries()) {
+// 		const player = votingSystem.players.get(id);
+// 		if (player === undefined) return err("Preference table includes a Player not present in the VotingSystem");
+// 		if (sheet.length > 0 && !allowedChoices.includes(sheet[0])) return err("A ballot's first choice is not listed in the allowed choices");
+// 		submitted += player.weight;
+// 	}
 
-	if (submitted < votingSystem.quorum) return err("Quorum not met: the submitted voting power is below quorum");
+// 	if (submitted < votingSystem.quorum) return err("Quorum not met: the submitted voting power is below quorum");
 
-	// this is the part where changes need to be made to make room for other voting methods
-	const tally = new Map<string, number>();
-	for (const [id, sheet] of choices.entries()) {
-		if (sheet.length === 0) continue;
-		tally.set(sheet[0], (tally.get(sheet[0]) ?? 0) + (votingSystem.players.get(id)?.weight ?? 0)); 
-		// creates or updates the weight of votes cast for this option
-		// evaluates to 0 if id not in map
-	}
-	// tally looks like {'apple': 7, 'banana': 5}
-	if (tally.size === 0) return err("No valid votes: no ballot contains a first choice");
+// 	// this is the part where changes need to be made to make room for other voting methods
+// 	const tally = new Map<string, number>();
+// 	for (const [id, sheet] of choices.entries()) {
+// 		if (sheet.length === 0) continue;
+// 		tally.set(sheet[0], (tally.get(sheet[0]) ?? 0) + (votingSystem.players.get(id)?.weight ?? 0)); 
+// 		// creates or updates the weight of votes cast for this option
+// 		// evaluates to 0 if id not in map
+// 	}
+// 	// tally looks like {'apple': 7, 'banana': 5}
+// 	if (tally.size === 0) return err("No valid votes: no ballot contains a first choice");
 
-	const winnerResult = pluralityWinner(tally);
-	if (!winnerResult.ok) return winnerResult;
+// 	const winnerResult = pluralityWinner(tally);
+// 	if (!winnerResult.ok) return winnerResult;
 
-	// returns warnings at the end, after the winner is picked
-	if (choices.size < votingSystem.players.size) return warn("Not all players submitted ballots; proceeding with the ballots cast", winnerResult.value);
-	for (const sheet of choices.values()) {
-		if (sheet.length === 0) return warn("A ballot has no first choice and is ignored", winnerResult.value);
-		if (!allowedChoices.every((option) => sheet.includes(option))) return warn("A ballot does not rank all allowed options; only its first choice counts", winnerResult.value);
-	}
-	return ok(winnerResult.value);
-/* GENAI DISCLOSURE: End Code Generated by Muse Spark on 2026-10-03 */
-}
+// 	// returns warnings at the end, after the winner is picked
+// 	if (choices.size < votingSystem.players.size) return warn("Not all players submitted ballots; proceeding with the ballots cast", winnerResult.value);
+// 	for (const sheet of choices.values()) {
+// 		if (sheet.length === 0) return warn("A ballot has no first choice and is ignored", winnerResult.value);
+// 		if (!allowedChoices.every((option) => sheet.includes(option))) return warn("A ballot does not rank all allowed options; only its first choice counts", winnerResult.value);
+// 	}
+// 	return ok(winnerResult.value);
+// /* GENAI DISCLOSURE: End Code Generated by Muse Spark on 2026-10-03 */
+// }
 
-/**
- * Calculates one player's share of the vote as a percentage of the
- * system's total votes, rounded to the nearest whole number.
- *
- * @param {Player['id']} playerId the id of the player whose share we want to calculate
- * @param {VotingSystem} votingSystem the voting system the player belongs to
- *
- * @returns {Result<number, string>} ok: true with the whole-number percentage, or ok: false when no such player is in the system
- */
-export function getVoteShare(playerId: Player['id'], votingSystem: VotingSystem): Result<number, string> {
-/* GENAI DISCLOSURE: Start Code Generated by Muse Spark on 2026-10-03 */
-	const player = votingSystem.players.get(playerId);
-	if (player === undefined) {
-		return err("Player not present in the VotingSystem");
-	}
-	return ok(Math.round((player.weight / votingSystem.totalVotes) * 100));
-/* GENAI DISCLOSURE: End Code Generated by Muse Spark on 2026-10-03 */
-}
+// /**
+//  * Calculates one player's share of the vote as a percentage of the
+//  * system's total votes, rounded to the nearest whole number.
+//  *
+//  * @param {Player['id']} playerId the id of the player whose share we want to calculate
+//  * @param {VotingSystem} votingSystem the voting system the player belongs to
+//  *
+//  * @returns {Result<number, string>} ok: true with the whole-number percentage, or ok: false when no such player is in the system
+//  */
+// export function getVoteShare(playerId: Player['id'], votingSystem: VotingSystem): Result<number, string> {
+// /* GENAI DISCLOSURE: Start Code Generated by Muse Spark on 2026-10-03 */
+// 	const player = votingSystem.players.get(playerId);
+// 	if (player === undefined) {
+// 		return err("Player not present in the VotingSystem");
+// 	}
+// 	return ok(Math.round((player.weight / votingSystem.totalVotes) * 100));
+// /* GENAI DISCLOSURE: End Code Generated by Muse Spark on 2026-10-03 */
+// }
 
-/**
- * Finds and returns the player with the given id in the voting system.
- *
- * @param {Player['id']} playerId the id of the player to find
- * @param {VotingSystem} votingSystem the voting system to look in
- *
- * @returns {Result<Player, string>} ok: true with a copy of the player, or ok: false when no such player is in the system
- */
-export function getPlayer(playerId: Player['id'], votingSystem: VotingSystem): Result<Player, string> {
-/* GENAI DISCLOSURE: Start Code Generated by Muse Spark on 2026-10-03 */
-	const player = votingSystem.players.get(playerId);
-	if (player === undefined) {
-		return err("Player not present in the VotingSystem");
-	}
-	return ok({ ...player }); // returns a shallow copy to avoid mutation and side effects after
-/* GENAI DISCLOSURE: End Code Generated by Muse Spark on 2026-10-03 */
-}
+// /**
+//  * Finds and returns the player with the given id in the voting system.
+//  *
+//  * @param {Player['id']} playerId the id of the player to find
+//  * @param {VotingSystem} votingSystem the voting system to look in
+//  *
+//  * @returns {Result<Player, string>} ok: true with a copy of the player, or ok: false when no such player is in the system
+//  */
+// export function getPlayer(playerId: Player['id'], votingSystem: VotingSystem): Result<Player, string> {
+// /* GENAI DISCLOSURE: Start Code Generated by Muse Spark on 2026-10-03 */
+// 	const player = votingSystem.players.get(playerId);
+// 	if (player === undefined) {
+// 		return err("Player not present in the VotingSystem");
+// 	}
+// 	return ok({ ...player }); // returns a shallow copy to avoid mutation and side effects after
+// /* GENAI DISCLOSURE: End Code Generated by Muse Spark on 2026-10-03 */
+// }
 
-/**
- * Checks whether the player with the given id is a dictator
- * a dictator's weight alone meets the system's quota, so they can pass a
- * vote without any other member.
- *
- * @param {Player['id']} playerId the id of the player to check
- * @param {VotingSystem} votingSystem the voting system the player belongs to
- *
- * @returns {Result<boolean, string>} ok: true with whether the player is a dictator, or ok: false when no such player is in the system
- */
-export function isDictator(playerId: Player['id'], votingSystem: VotingSystem): Result<boolean, string> {
-	const player = votingSystem.players.get(playerId);
-	if (player === undefined) {
-		return err("Player not present in the VotingSystem");
-	}
-	return ok(player.weight >= votingSystem.quota);
-}
+// /**
+//  * Checks whether the player with the given id is a dictator
+//  * a dictator's weight alone meets the system's quota, so they can pass a
+//  * vote without any other member.
+//  *
+//  * @param {Player['id']} playerId the id of the player to check
+//  * @param {VotingSystem} votingSystem the voting system the player belongs to
+//  *
+//  * @returns {Result<boolean, string>} ok: true with whether the player is a dictator, or ok: false when no such player is in the system
+//  */
+// export function isDictator(playerId: Player['id'], votingSystem: VotingSystem): Result<boolean, string> {
+// 	const player = votingSystem.players.get(playerId);
+// 	if (player === undefined) {
+// 		return err("Player not present in the VotingSystem");
+// 	}
+// 	return ok(player.weight >= votingSystem.quota);
+// }
