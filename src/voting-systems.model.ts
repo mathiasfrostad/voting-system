@@ -88,10 +88,19 @@ export class VotingSystem {
         this.quota = quota;
         this.quorum = quorum;
     }
-    getPlayers(): Map<Player['id'], Player> { return this.players; }
+    getPlayers(): Map<Player['id'], Player> { return new Map(this.players); }
     getTotalVotes(): number { return this.totalVotes; }
     getQuota(): number { return this.quota; }
     getQuorum(): number { return this.quorum; }
+
+    changeSettings(quota: number, quorum: number): Result<void, string> {
+        try {
+            this.safeChangeSystem(0, quota, quorum);
+            return ok(undefined);
+        } catch (error) {
+            return err(String(error));
+        }
+    }
 
     /**
      * helper to safely update the quota and quorum given a weightToAdd to the totalVotes
@@ -125,12 +134,15 @@ export class VotingSystem {
      * @param {Player} players the players to add to this system
      * @throws errors if invariants are broken
      */
-    addPlayer (toAdd: Player, quota: number = this.quota, quorum: number = this.quorum): Result<void,string> {
+    addPlayer (toAdd: Player, quota?: number, quorum?: number): Result<void,string> {
         if (this.players.has(toAdd.getId())) {
             return err("A VotingSystem must not contain duplicate Player ids");
         }
+        const newTotal = this.totalVotes + toAdd.getWeight();
+        const newQuota = quota ?? (this.totalVotes === 0 ? Math.floor(newTotal / 2) + 1 : this.quota);
+        const newQuorum = quorum ?? this.quorum;
         try {
-            this.safeChangeSystem(toAdd.getWeight(), quota, quorum);
+            this.safeChangeSystem(toAdd.getWeight(), newQuota, newQuorum);
         } catch (error) {
             return err(String(error));
         }
@@ -152,7 +164,14 @@ export class VotingSystem {
         if (playerToChange === undefined) {
             return err("Player not present in the VotingSystem");
         }
-        this.safeChangeSystem((playerToChange.getWeight())*(-1), quota, quorum);
+        if (this.players.size === 1) {
+            return err("A VotingSystem must contain at least one Player");
+        }
+        try {
+            this.safeChangeSystem((playerToChange.getWeight())*(-1), quota, quorum);
+        } catch (error) {
+            return err(String(error));
+        }
         this.players.delete(idToRemove);
         return ok(undefined);
     }
@@ -183,7 +202,11 @@ export class VotingSystem {
             if (newWeight % 1 !== 0) {
                 return err("A Player's weight must be a whole number");
             }
-            this.safeChangeSystem((newWeight - playerToChange.getWeight()), quota, quorum);
+            try {
+                this.safeChangeSystem((newWeight - playerToChange.getWeight()), quota, quorum);
+            } catch (error) {
+                return err(String(error));
+            }
         }
 
         this.players.set(idToChange, new Player(
@@ -224,6 +247,42 @@ export class VotingSystem {
         return ok(toFind.value.getWeight() >= this.quota && toFind.value.getWeight() >= this.quorum);
     }
 
+    /**
+     * Runs an election with the selected method.
+     *
+     * @returns the winning choice, or an error for invalid ballots, a tie,
+     *   an unmet quorum, or a voting method that is not implemented yet
+     */
+    runVote(method: SupportedMethods, ballots: Ballots, allowedChoices: Ballot): Result<string, string> {
+        if (allowedChoices.length === 0 || new Set(allowedChoices).size !== allowedChoices.length) {
+            return err("Allowed choices must be a non-empty list without duplicates");
+        }
+
+        try {
+            const submittedVotes = [...ballots.keys()].reduce((total, id) => {
+                const playerResult = this.getPlayer(id);
+                if (!playerResult.ok) {
+                    throw new Error("Player not present in the VotingSystem");
+                }
+                return total + playerResult.value.getWeight();
+            }, 0);
+            if (submittedVotes < this.quorum) {
+                return err("Quorum not met: submitted voting power is below quorum");
+            }
+            if (ballots.size === 0) {
+                return err("No ballots to count");
+            }
+            if (method !== "plurality") {
+                return err("Voting method is not implemented: " + method);
+            }
+
+            const preferenceTable = makePreferenceTable(this, ballots, allowedChoices);
+            return ok(plurality(preferenceTable, allowedChoices, this.quota));
+        } catch (error) {
+            return err(error instanceof Error ? error.message : String(error));
+        }
+    }
+
     hasVeto () {
         
     }
@@ -245,7 +304,7 @@ export class VotingSystem {
  * ['apple', 'banana', 'orange']
  *  1st,     2nd,      3rd
  */
-type Ballot = string[];
+export type Ballot = string[];
 
 /**
  *  a hashmap of ballots, with Player.id as the key and their ballot as the value
@@ -256,7 +315,7 @@ type Ballot = string[];
  *      { "Player2": ['banana', 'apple', 'orange'] },
  * }
  */
-type Ballots = Map<Player['id'],Ballot>;
+export type Ballots = Map<Player['id'],Ballot>;
 
 /**
  * One column in a preference table
@@ -285,44 +344,7 @@ export type PreferenceColumn = {
  */
 type PreferenceTable = Map<string, PreferenceColumn>;
 
-type SupportedMethods = "plurality" | "irv" | "condorcet" | "borda"
-
-// todo: enforce quorum?
-/**
- * Runs a vote/election based on the votingSystem, ballots, and selected method
- * This method will be strict and fragile for now, perhaps we can make it more felxible later
- * for example allow it do deal with bad ballots or missing players or ties etc.
- *
- * @param {VotingSystem} votingSystem the voting system to use
- * @param {Ballots} ballots the ballots of each player in the voting system, containing their prefernces on each option
- * @param {Ballot} allowedChoices the options that players are allowed to rank
- * 
- * @returns {string} the winner of the election, a string from allowedChoices
- * @throws errors, I don't know if this is a good design decision or not
- * 
- */
-function runVote (system: VotingSystem, method: SupportedMethods, ballots: Ballots, allowedChoices: Ballot): string {
-    
-    const preferenceTable = makePreferenceTable(system, ballots, allowedChoices);
-
-    let winner = '';
-    switch (method) {
-        case "plurality":
-            winner = plurality(preferenceTable, allowedChoices);
-        case "irv":
-            winner = irv(preferenceTable, allowedChoices);
-        case "condorcet":
-            winner = condorcet(preferenceTable, allowedChoices);
-        case "borda":
-            winner = borda(preferenceTable, allowedChoices);
-    }
-
-    if (winner === '') {
-        throw new Error("No winner found");
-    }
-
-    return winner;
-}
+export type SupportedMethods = "plurality" | "irv" | "condorcet" | "borda";
 
 /**
  * Makes a preference table based on the votingSystem, ballots, and allowedChoices
@@ -381,7 +403,7 @@ function isAllowed (ballot: Ballot, allowedChoices: Ballot): boolean {
  * 
  * @returns {string} the winner of the election
  */
-export function plurality (preferenceTable: PreferenceTable, allowedChoices: Ballot): string {
+function plurality (preferenceTable: PreferenceTable, allowedChoices: Ballot, quota: number): string {
     const totals = new Map<string,number>();
     for (const choice of allowedChoices) {
         totals.set(choice, 0);
@@ -394,19 +416,24 @@ export function plurality (preferenceTable: PreferenceTable, allowedChoices: Bal
         let tally = totals.get(firstChoice) ?? 0;
         totals.set(firstChoice, tally + column.count);
     }
-    let winner = '';
-    let max = 0;
-    let prevMax = 0;
+    let winner: string | undefined;
+    let max = -1;
+    let tied = false;
 
     for (const [choice, tally] of totals) {
-        if (tally >= max) {
-            prevMax = max;
+        if (tally > max) {
             max = tally;
             winner = choice;
+            tied = false;
+        } else if (tally === max) {
+            tied = true;
         }
     }
-    if (prevMax >= max) {
-        throw new Error("Tie")
+    if (tied || winner === undefined) {
+        throw new Error("Tie");
+    }
+    if (allowedChoices.length === 2 && max < quota) {
+        throw new Error("Quota not met");
     }
 
     return winner;

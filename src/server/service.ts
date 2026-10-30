@@ -5,8 +5,7 @@ import { err, ok, Result } from "../result";
 /**
  * The state your handlers work on. Every handler receives this state.
  *
- * Currently, just a name. In Phase 2, you can make it contain any model
- * elements you need to share across your system.
+ * The current voting system and the persistence operations shared by handlers.
  */
 export type AppService = {
 	votingSystem: VotingSystem;
@@ -16,22 +15,11 @@ export type AppService = {
 };
 
 /**
- * Builds the service the server runs with. `start.ts` calls it
- * when the server is started. In Phase 2, load saved state from
- * disk here. Tests build their own AppService to control their state.
+ * Builds the service and restores the voting system from disk. A missing save
+ * file starts empty; invalid saved data is reported and leaves it empty.
  *
+ * @param savePath the JSON file path (injectable for tests)
  * @returns the service handlers will be given
- * 
- * json looks like this: 
- * {
- * 		"players": [
- * 			{ "id": "player1", "name": "Ben", "weight": 3 },
- * 			{ "id": "player2", "name": "Jack", "weight": 2 }
- * 		],
- * 		"quota": 3,
- * 		"quorum": 0
- * }
- * 
  */
 export async function startService(savePath: string = "data/voting-system.json"): Promise<AppService> {
 
@@ -52,7 +40,7 @@ export async function startService(savePath: string = "data/voting-system.json")
 		},
 
     	load: async (): Promise<Result<void, string>> => {
-			const result = await readJsonFile(savePath);
+ 			const result = await readJsonFile(service.savePath);
 			if (!result.ok) {
 				return err(result.error);
 			}
@@ -69,11 +57,11 @@ export async function startService(savePath: string = "data/voting-system.json")
 			if (!Array.isArray(savedPlayers)) {
 				return err("Save file players must be an array");
 			}
-			if (typeof quota !== "number") {
-				return err("Save file quota must be a number");
+			if (typeof quota !== "number" || !Number.isInteger(quota)) {
+				return err("Save file quota must be a whole number");
 			}
-			if (typeof quorum !== "number") {
-				return err("Save file quorum must be a number");
+			if (typeof quorum !== "number" || !Number.isInteger(quorum)) {
+				return err("Save file quorum must be a whole number");
 			}
 
 			try {
@@ -106,7 +94,10 @@ export async function startService(savePath: string = "data/voting-system.json")
 		},
 	};
 
-	await service.load();
+	const loadResult = await service.load();
+	if (!loadResult.ok) {
+		process.stderr.write("Could not restore voting system: " + loadResult.error + "\n");
+	}
 
 	return service;
 }
