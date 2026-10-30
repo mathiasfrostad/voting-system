@@ -1,0 +1,11 @@
+{
+  "players": [
+    {
+      "id": "alice",
+      "name": "Alice",
+      "weight": 3
+    }
+  ],
+  "quota": 2,
+  "quorum": 0
+}

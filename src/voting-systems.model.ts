@@ -52,8 +52,18 @@ export class VotingSystem {
 
     constructor (playersArray: Player[], quota?: number, quorum?: number) {
         if (playersArray.length === 0) {
-            this.quota = 0;
-            this.quorum = 0;
+            if (quota === undefined) {
+                quota = 0;
+            } else if (quota !==0) {
+                throw new Error("Quota must be a whole number, less than the total votes, and more than half of the total votes");
+            }
+            if (quorum === undefined) {
+                quorum = 0;
+            } else if (quorum !== 0) {
+                throw new Error("Quorum must be a whole number, from 0 up to the total votes of the system");
+            }
+            this.quota = quota;
+            this.quorum = quorum;
             return;
         }
         for (const player of playersArray) {

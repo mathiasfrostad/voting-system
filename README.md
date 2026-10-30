@@ -19,6 +19,7 @@ They also brought up questions about how voters would be identified. I said that
 
 #### Success Criteria
 
+* Given no players, when I create a voting system, then an empty system is created with zero total votes, quota, and quorum, ready for players to be added later.
 * Given two members with clearly valid positive weights, for example Alice with weight 3 and Bob with weight 2, when I create those players and build a system from them without picking quota or quorum, then the system is created containing both members, with a total reflecting their combined weights and a quota that is more than half of that total and at most the total.
 * Given a small working system, for example Alice (weight 3) and Bob (weight 2), when I add a new member with a fresh id and a clearly valid weight, for example Cara with weight 4, then the system lists the newcomer alongside the existing members and stays usable.
 * Given a system with three members, when I remove one of them, then that member is no longer listed and the remaining members still form a usable system.
@@ -29,7 +30,6 @@ They also brought up questions about how voters would be identified. I said that
 
 * Given a clearly invalid negative weight such as -1, when I try to make a player with that weight, then an error is reported and no player is created. (Weight 0 is intentionally left unspecified so later phases may allow or reject it.)
 * Given a system already containing a member with some id, when I try to add a different member reusing that same id, then an error is reported.
-* Given an empty roster with no players at all, when I try to make a system from it, then an error is reported because a system needs at least one member.
 * Given a system whose total is 5, when I try to set its quota to a clearly invalid value such as 1 (far below half) or to anything above the total, then an error is reported. (Exact boundary handling around half of the total is intentionally left to the implementation.)
 * Given a system whose total is 5, when I try to set its quorum to a clearly invalid value such as a negative number or anything above the total, then an error is reported.
 
@@ -99,6 +99,7 @@ They also brought up questions about how voters would be identified. I said that
 >As a user, I want my previously saved voting systems to be loaded and restored so that I can pick up where I left off after a server restart
 #### Success Criteria:
 - Given a save file with a voting system containing players, when the server starts, then the players are still inside with the same id, name, and weight
+- Given a save file for an empty voting system, when the server starts, then the system is restored empty with zero total votes, quota, and quorum
 - Given no save file at all, when the server starts, then the system starts empty and I can add players normally
 #### Error Criteria:
 -  Given a save file that is not valid JSON, when the server starts, then the server reports an error and does not load broken data.
