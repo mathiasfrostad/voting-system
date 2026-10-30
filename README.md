@@ -19,10 +19,11 @@ They also brought up questions about how voters would be identified. I said that
 
 #### Success Criteria
 
-* Given no players, when I create a voting system, then an empty system is created with zero total votes, quota, and quorum, ready for players to be added later.
+* Given the application starts with no players, when I view the voting system, then its always-existing singleton is empty with zero total votes, quota, and quorum, ready for players to be added later.
 * Given two members with clearly valid positive weights, for example Alice with weight 3 and Bob with weight 2, when I create those players and build a system from them without picking quota or quorum, then the system is created containing both members, with a total reflecting their combined weights and a quota that is more than half of that total and at most the total.
 * Given a small working system, for example Alice (weight 3) and Bob (weight 2), when I add a new member with a fresh id and a clearly valid weight, for example Cara with weight 4, then the system lists the newcomer alongside the existing members and stays usable.
 * Given a system with three members, when I remove one of them, then that member is no longer listed and the remaining members still form a usable system.
+* Given a system with one member, when I remove that member, then the system becomes empty with zero total votes, quota, and quorum.
 * Given a member with weight 2 in a working system, when I change their weight to a larger clearly valid value such as 5, then asking for that member reports the new weight and the system's total reflects the change.
 * Given a system whose total is 9, when I set its quota to a clearly valid value such as 6 and its quorum to a clearly valid value such as 4, then the system reports the new quota and quorum.
 
@@ -78,47 +79,49 @@ They also brought up questions about how voters would be identified. I said that
 * Given a system with a heavier voter and a lighter voter, for example Alice with weight 3 and Bob with weight 2, and ballots where Alice ranks apple first (with banana lower) and Bob ranks banana first (with apple lower), when I run a plurality election, then apple wins, because only first choices count and weights matter.
 * Given ballots where every voter also ranks extra options below their first choice, when I run a plurality election, then the winner is the same as if those lower choices were absent.
 * Given a system whose quorum is easily met by the ballots cast, when I run a plurality election, then an election result with a single winner is produced.
+* Given an election with exactly two allowed choices, when the winner's weighted first-choice total reaches the system quota and the quorum is met, then that winner is returned.
 
 #### Error Criteria
 
 * Given a system with a high quorum and ballots from far too few voters to meet it, when I run a plurality election, then an error is reported and no winner is returned.
+* Given a system with exactly two allowed choices where neither choice reaches quota, when I run a plurality election, then an error is reported and no winner is returned.
 * Given any working system, when I run a plurality election including a ballot from a voter who is not a member of the system, then an error is reported and no winner is returned.
 * Given ballots where the top two options are evenly tied for first place, when I run a plurality election, then the election reports a single winner or reports that no single winner exists, but it never returns two winners. (How ties are handled is left to the implementation; handling of ballots with no usable first choice is likewise left unspecified.)
 
 ### Story 5: Saving State
-#### Statement:
->As a user, I want to have the voting systems and players I make saved so my work is not lost if the server restarts
-#### Success Criteria:
-- Given a running server, when I make a new voting system, then its data is saved to on the server
-- Given I modify a voting system (or the players inside), when it's changed, then the changes are saved to the server
-- Given a save file containing voting systems, when I restart the server, then the data is still in on the server after startup
-#### Error Criteria:
--  Given a save file that cannot be written, when I try to change the system, then the server reports a 500 error and the change is not applied
+#### Statement
+> As a user, I want the singleton voting system and its players saved so my work is not lost if the server restarts.
+#### Success Criteria
+* Given a running server, when I create, update, or remove a player or change system settings, then the accepted change is saved to the server.
+* Given a save file containing the voting system, when I restart the server, then the saved state remains available after startup.
+#### Error Criteria
+* Given a save file that cannot be written, when I try to change the system, then the server reports a 500 error and the change is not applied.
 ### Story 6: Loading and Restoring State
-#### Statement:
->As a user, I want my previously saved voting systems to be loaded and restored so that I can pick up where I left off after a server restart
-#### Success Criteria:
-- Given a save file with a voting system containing players, when the server starts, then the players are still inside with the same id, name, and weight
-- Given a save file for an empty voting system, when the server starts, then the system is restored empty with zero total votes, quota, and quorum
-- Given no save file at all, when the server starts, then the system starts empty and I can add players normally
-#### Error Criteria:
--  Given a save file that is not valid JSON, when the server starts, then the server reports an error and does not load broken data.
-- Given a save file containing data that would break the voting systems invariants (for example, a player with a negative weight or a duplicate ID), when the server starts, then the file is refused and the system starts empty
+#### Statement
+> As a user, I want my previously saved voting system to be loaded and restored so I can pick up where I left off after a server restart.
+#### Success Criteria
+* Given a save file with a voting system containing players, when the server starts, then the players are restored with the same id, name, and weight.
+* Given a save file for an empty voting system, when the server starts, then the system is restored empty with zero total votes, quota, and quorum.
+* Given no save file at all, when the server starts, then the system starts empty and I can add players normally.
+#### Error Criteria
+* Given a save file that is not valid JSON or violates a voting-system invariant, when the server starts, then the error is reported, the invalid data is refused, and the system starts empty.
 
 ### Story 7: Veto Power
-#### Statement:
->As a user, I want to be able to calculate if the given player has veto power in this system
-#### Success Criteria:
-- Given a voting system in which player 1 has veto power, when I ask if they have veto power, then it is determined to be true
-- Given a voting system in which player 2 does not have veto power, when I ask if they have veto power, then it is determined to be false
+#### Statement
+> As a user, I want to be able to calculate if a given player has veto power in this system.
+#### Success Criteria
+* Given a voting system in which a player has veto power, when I ask if they have veto power, then the result is true.
+* Given a voting system in which a player does not have veto power, when I ask if they have veto power, then the result is false.
+#### Error Criteria
+* Given a player id that is not in the system, when I ask whether they have veto power, then an error is reported.
 
 ### Story 8: Borda Count
-#### Statement:
->As a user, I want to be able to run an election/vote with the Borda count method
-#### Success Criteria:
-- Given a voting system with players and their ballots on a choice, when the Borda count is run, then a winner is determined
-#### Error Criteria:
--  Given a tie, when there is a tie, then there is no winner found
+#### Statement
+> As a user, I want to be able to run an election with the Borda count method.
+#### Success Criteria
+* Given a voting system with players and their ballots on a set of choices, when the Borda count is run, then a winner is determined.
+#### Error Criteria
+* Given a tie, when the Borda count is run, then no winner is returned.
 
 
 ## Project Specification

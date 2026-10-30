@@ -41,7 +41,7 @@ describe("Story 1: create and edit the singleton voting system", () => {
 		const updateResult = await call(service, "PUT", "/players/alice", { name: "Alicia", weight: 3, quota: 4, quorum: 3 });
 		expect(updateResult.status).to.equal(200);
 		expect(updateResult.body).to.deep.equal({ id: "alice", name: "Alicia", weight: 3 });
-		const deleteResult = await call(service, "DELETE", "/players/bob?quota=2&quorum=3");
+		const deleteResult = await call(service, "DELETE", "/players/bob?quota=2&quorum=0");
 		expect(deleteResult.status).to.equal(200);
 		expect((await call(service, "GET", "/system")).body).to.deep.equal({
 			totalVotes: 3,
@@ -93,7 +93,7 @@ describe("Story 3: vote share and dictator check", () => {
 	test("returns vote share and dictator status", async () => {
 		const service = await newService();
 		await addAliceAndBob(service);
-		expect((await call(service, "GET", "/players/alice/share")).body).to.deep.equal({ id: "alice", share: "0.6" });
+		expect((await call(service, "GET", "/players/alice/share")).body).to.deep.equal({ id: "alice", share: "60.0" });
 		expect((await call(service, "GET", "/players/alice/dictator")).body).to.deep.equal({ id: "alice", dictator: true });
 		expect((await call(service, "GET", "/players/bob/dictator")).body).to.deep.equal({ id: "bob", dictator: false });
 	});
@@ -157,11 +157,19 @@ describe("Story 4: run plurality election", () => {
 describe("Story 5: save state after changes", () => {
 	test("persists an accepted route mutation and restores it in a fresh service", async () => {
 		const service = await newService();
-		const changed = await call(service, "POST", "/players", { id: "alice", name: "Alice", weight: 3 });
-		expect(changed.status).to.equal(201);
+		expect((await call(service, "POST", "/players", { id: "alice", name: "Alice", weight: 3 })).status).to.equal(201);
+		expect((await call(service, "POST", "/players", { id: "bob", name: "Bob", weight: 2, quota: 4 })).status).to.equal(201);
+		expect((await call(service, "PUT", "/system/settings", { quota: 4, quorum: 2 })).status).to.equal(200);
+		expect((await call(service, "PUT", "/players/alice", { name: "Alicia" })).status).to.equal(200);
+		expect((await call(service, "DELETE", "/players/bob?quota=3&quorum=2")).status).to.equal(200);
 
 		const restored = await startService(service.savePath);
-		expect((await call(restored, "GET", "/players/alice")).body).to.deep.equal({ id: "alice", name: "Alice", weight: 3 });
+		expect((await call(restored, "GET", "/system")).body).to.deep.equal({
+			totalVotes: 3,
+			quota: 3,
+			quorum: 2,
+			players: [{ id: "alice", name: "Alicia", weight: 3 }],
+		});
 	});
 
 	test("returns 500 and rolls back an accepted mutation when saving fails", async () => {

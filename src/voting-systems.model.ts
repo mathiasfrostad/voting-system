@@ -174,12 +174,6 @@ export class VotingSystem {
             return err("Player not present in the VotingSystem");
         }
         if (this.players.size === 1) {
-            if (quota !== 0 && quota !== this.quota) {
-                return err("An empty system must have quota and quorum set to 0");
-            }
-            if (quorum !== 0 && quorum !== this.quorum) {
-                return err("An empty system must have quota and quorum set to 0");
-            }
             this.players.delete(idToRemove);
             this.totalVotes = 0;
             this.quota = 0;

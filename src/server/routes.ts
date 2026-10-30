@@ -185,6 +185,7 @@ function isWholeNumber(value: unknown): value is number {
 
 function parseOptionalWholeNumber(value: string | undefined): { value: number | undefined; invalid: boolean } {
 	if (value === undefined) return { value: undefined, invalid: false };
+	if (value.trim() === "") return { value: undefined, invalid: true };
 	const numberValue = Number(value);
 	return Number.isInteger(numberValue)
 		? { value: numberValue, invalid: false }

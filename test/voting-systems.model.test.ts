@@ -146,13 +146,15 @@ describe("VotingSystem player changes", () => {
 		expect(system.getTotalVotes()).to.equal(5);
 	});
 
-	test("rejects removing the last player and preserves the system", () => {
+	test("removing the last player returns the system to its empty state", () => {
 		const system = new VotingSystem([new Player("alice", "Alice", 1)]);
 		const result = system.removePlayer("alice");
 
-		expect(result.ok).to.equal(false);
-		expect(system.getPlayers().size).to.equal(1);
-		expect(system.getTotalVotes()).to.equal(1);
+		expect(result.ok).to.equal(true);
+		expect(system.getPlayers().size).to.equal(0);
+		expect(system.getTotalVotes()).to.equal(0);
+		expect(system.getQuota()).to.equal(0);
+		expect(system.getQuorum()).to.equal(0);
 	});
 
 	test("changes player name without changing total votes", () => {
@@ -339,6 +341,51 @@ describe("VotingSystem.runVote with plurality", () => {
 		});
 	});
 
+	test("enforces quorum before selecting a voting method", () => {
+		const system = new VotingSystem([
+			new Player("alice", "Alice", 3),
+			new Player("bob", "Bob", 2),
+		], 3, 4);
+		const ballots = new Map([["alice", ["apple", "banana"]]]);
+
+		expect(system.runVote("borda", ballots, ["apple", "banana"])).to.deep.equal({
+			ok: false,
+			error: "Quorum not met: submitted voting power is below quorum",
+		});
+	});
+
+	test("requires the winner to meet quota for exactly two choices", () => {
+		const system = new VotingSystem([
+			new Player("alice", "Alice", 3),
+			new Player("bob", "Bob", 2),
+		], 4);
+		const ballots = new Map([
+			["alice", ["yes", "no"]],
+			["bob", ["no", "yes"]],
+		]);
+
+		expect(system.runVote("plurality", ballots, ["yes", "no"])).to.deep.equal({
+			ok: false,
+			error: "Quota not met",
+		});
+	});
+
+	test("does not apply the two-choice quota rule to three choices", () => {
+		const system = new VotingSystem([
+			new Player("alice", "Alice", 3),
+			new Player("bob", "Bob", 2),
+		], 4);
+		const ballots = new Map([
+			["alice", ["apple", "banana", "cherry"]],
+			["bob", ["banana", "apple", "cherry"]],
+		]);
+
+		expect(system.runVote("plurality", ballots, ["apple", "banana", "cherry"])).to.deep.equal({
+			ok: true,
+			value: "apple",
+		});
+	});
+
 	test("returns an error when no ballots are submitted", () => {
 		const system = sampleSystem();
 
@@ -350,10 +397,11 @@ describe("VotingSystem.runVote with plurality", () => {
 
 	test("returns an error for a voting method that is not implemented", () => {
 		const system = sampleSystem();
+		const ballots = new Map([["alice", ["apple", "banana"]]]);
 
-		expect(system.runVote("borda", new Map(), ["apple", "banana"])).to.deep.equal({
+		expect(system.runVote("borda", ballots, ["apple", "banana"])).to.deep.equal({
 			ok: false,
-			error: "No ballots to count",
+			error: "Voting method is not implemented: borda",
 		});
 	});
 });
