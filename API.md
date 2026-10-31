@@ -1,6 +1,6 @@
 # Voting Systems REST API
 
-The API manages one voting system, which exists from server startup. Its initial state is an empty system; there is no endpoint to create or delete the singleton. All request and response bodies are JSON. Errors use `{ error: string }`.
+The API manages one voting system, which exists from server startup. Its initial state is an empty system. All request and response bodies are JSON. Errors use `{ error: string }`.
 
 ## System
 
