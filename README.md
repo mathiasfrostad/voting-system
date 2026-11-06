@@ -19,7 +19,7 @@ They also brought up questions about how voters would be identified. I said that
 
 #### Success Criteria
 
-* Given the application starts with no players, when I view the voting system, then its always-existing singleton is empty with zero total votes, quota, and quorum, ready for players to be added later.
+* Given the application starts with no players, when I view the voting system, then the always-existing system is empty with zero total votes, quota, and quorum, ready for players to be added later.
 * Given two members with clearly valid positive weights, for example Alice with weight 3 and Bob with weight 2, when I create those players and build a system from them without picking quota or quorum, then the system is created containing both members, with a total reflecting their combined weights and a quota that is more than half of that total and at most the total.
 * Given a small working system, for example Alice (weight 3) and Bob (weight 2), when I add a new member with a fresh id and a clearly valid weight, for example Cara with weight 4, then the system lists the newcomer alongside the existing members and stays usable.
 * Given a system with three members, when I remove one of them, then that member is no longer listed and the remaining members still form a usable system.
@@ -90,12 +90,13 @@ They also brought up questions about how voters would be identified. I said that
 
 ### Story 5: Saving State
 #### Statement
-> As a user, I want the singleton voting system and its players saved so my work is not lost if the server restarts.
+> As a user, I want the voting system and its players saved so my work is not lost if the server restarts.
 #### Success Criteria
 * Given a running server, when I create, update, or remove a player or change system settings, then the accepted change is saved to the server.
 * Given a save file containing the voting system, when I restart the server, then the saved state remains available after startup.
 #### Error Criteria
 * Given a save file that cannot be written, when I try to change the system, then the server reports a 500 error and the change is not applied.
+
 ### Story 6: Loading and Restoring State
 #### Statement
 > As a user, I want my previously saved voting system to be loaded and restored so I can pick up where I left off after a server restart.
