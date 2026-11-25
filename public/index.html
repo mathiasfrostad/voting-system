@@ -9,18 +9,25 @@
 		<h1>Voting System</h1>
 		<div class="container">
 			<div class="content">
-				<h2>System Settings</h2>
-				<div id="system-settings-container"></div>
-				<h2>Players</h2>
-				<div class="module">
-					<ul id="players-list"></ul>
-					<div id="add-player-container"></div>
-				</div>
-				<h2>Run A Vote</h2>
-				<div id="election-container"></div>
-				<div id="preference-table-container"></div>
-				<h2>Result:</h2>
-				<div id="result-container"></div>
+				<section class="dashboard-module">
+					<h2>Voting System</h2>
+					<div class="module system-players-module">
+						<section class="system-section" aria-labelledby="system-settings-heading">
+							<h3 id="system-settings-heading">System Settings</h3>
+							<div id="system-settings-container"></div>
+						</section>
+						<section class="players-section" aria-labelledby="players-heading">
+							<h3 id="players-heading">Players</h3>
+							<ul id="players-list"></ul>
+							<div id="add-player-container"></div>
+						</section>
+					</div>
+				</section>
+				<section class="dashboard-module">
+					<h2>Run A Vote</h2>
+					<div id="election-container"></div>
+					<div id="preference-table-container"></div>
+				</section>
 			</div>
 		</div>
 		<script src="app.js"></script>

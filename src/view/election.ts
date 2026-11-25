@@ -3,6 +3,7 @@
  */
 
 import { PlayerRecord } from "../client/api";
+import { createResultDisplay } from "./results";
 
 /** Creates the "Run A Vote" form element */
 export function createElectionForm(
@@ -86,6 +87,7 @@ export function createElectionForm(
 
 	// Run vote button
 	const runVoteDiv = document.createElement("div");
+	runVoteDiv.className = "vote-actions";
 	const runVoteBtn = document.createElement("input");
 	runVoteBtn.type = "button";
 	runVoteBtn.value = "Run Vote";
@@ -105,6 +107,17 @@ export function createElectionForm(
 	});
 	runVoteDiv.appendChild(runVoteBtn);
 
+	const resultSection = document.createElement("section");
+	resultSection.className = "vote-result-section";
+	const resultHeading = document.createElement("h3");
+	resultHeading.textContent = "Result";
+	resultSection.appendChild(resultHeading);
+	const resultContainer = document.createElement("div");
+	resultContainer.className = "result-container";
+	resultContainer.appendChild(createResultDisplay());
+	resultSection.appendChild(resultContainer);
+	runVoteDiv.appendChild(resultSection);
+
 	// Error message for run vote
 	const runVoteError = document.createElement("span");
 	runVoteError.className = "run-vote-error";
@@ -118,9 +131,11 @@ export function createElectionForm(
 	// Store references for later updates
 	(container as any).__choicesOl = ol;
 	(container as any).__runVoteError = runVoteError;
+	(container as any).__resultContainer = resultContainer;
 
 	return container;
 }
+
 
 /** Updates the allowed choices list in the election form */
 export function updateAllowedChoices(container: HTMLDivElement, choices: string[], onRemoveChoice: (choice: string) => void): void {

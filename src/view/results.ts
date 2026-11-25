@@ -10,11 +10,6 @@ export function createPreferenceTable(
 	const table = document.createElement("table");
 	table.className = "preference-table";
 
-	// Caption
-	const caption = document.createElement("caption");
-	caption.textContent = "Preference Table";
-	table.appendChild(caption);
-
 	// Header
 	const thead = document.createElement("thead");
 	const headerRow = document.createElement("tr");
@@ -122,7 +117,7 @@ export function createSystemSettingsModule(
 	onChangeSettings: (quota: number, quorum: number) => void
 ): HTMLDivElement {
 	const container = document.createElement("div");
-	container.className = "module";
+	container.className = "system-settings-content";
 
 	const settingsDiv = document.createElement("div");
 	settingsDiv.className = "system-settings";

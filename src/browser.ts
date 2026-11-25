@@ -40,7 +40,6 @@ import {
 
 import {
 	createPreferenceTable,
-	createResultDisplay,
 	createSystemSettingsModule,
 	updateSystemSettingsModule,
 	updateResultDisplay,
@@ -54,7 +53,6 @@ let playerChoices: Map<string, string[]> = new Map();
 let playerAbstain: Map<string, boolean> = new Map();
 let currentSystem = { totalVotes: 0, quota: 0, quorum: 0 };
 let editingPlayerId: string | null = null;
-let resultDisplayCreated = false;
 let systemSettingsModule: HTMLDivElement | null = null;
 
 // DOM Elements
@@ -62,7 +60,6 @@ const playersList = document.getElementById("players-list") as HTMLUListElement;
 const addPlayerContainer = document.getElementById("add-player-container") as HTMLDivElement;
 const electionContainer = document.getElementById("election-container") as HTMLDivElement;
 const preferenceTableContainer = document.getElementById("preference-table-container") as HTMLDivElement;
-const resultContainer = document.getElementById("result-container") as HTMLDivElement;
 const systemSettingsContainer = document.getElementById("system-settings-container") as HTMLDivElement;
 
 // Initialize the application
@@ -155,14 +152,7 @@ function setupElectionUI(): void {
 	);
 	electionContainer.appendChild(electionForm);
 
-	// Only create result display once
-	if (!resultDisplayCreated) {
-		const resultDisplay = createResultDisplay();
-		resultContainer.appendChild(resultDisplay);
-		resultDisplayCreated = true;
-	}
-
-	preferenceTableContainer.innerHTML = "<h3>Preference Table</h3>";
+	preferenceTableContainer.replaceChildren();
 }
 
 // Change system settings handler
@@ -296,6 +286,8 @@ function onRemoveChoice(choice: string): void {
 
 async function onRunVote(method: string, ballots: Record<string, string[]>, allowedChoicesList: string[]): Promise<void> {
 	const electionForm = electionContainer.querySelector(".module") as HTMLDivElement;
+	const resultContainer = electionForm.querySelector(".result-container") as HTMLDivElement;
+	preferenceTableContainer.replaceChildren();
 	if (electionForm) {
 		setRunVoteError(electionForm, null);
 	}
@@ -328,7 +320,6 @@ async function onRunVote(method: string, ballots: Record<string, string[]>, allo
 	if (result.ok) {
 		updateResultDisplay(resultContainer, result.value.winner);
 		const preferenceTable = computePreferenceTable(ballots, allowedChoicesList, players);
-		preferenceTableContainer.innerHTML = "<h3>Preference Table</h3>";
 		const table = createPreferenceTable(preferenceTable, allowedChoicesList);
 		preferenceTableContainer.appendChild(table);
 	} else {
