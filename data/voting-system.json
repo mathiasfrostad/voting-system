@@ -8,14 +8,9 @@
     {
       "id": "2",
       "name": "Mat",
-      "weight": 5
-    },
-    {
-      "id": "Jack",
-      "name": "Jack",
-      "weight": 10
+      "weight": 4
     }
   ],
-  "quota": 11,
-  "quorum": 0
+  "quota": 6,
+  "quorum": 6
 }

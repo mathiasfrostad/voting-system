@@ -1,6 +1,8 @@
 # metadata intentionally _NOT_ ignored:
 # pnpm-lock.yaml
 
+data/
+
 # compiled resources
 dist/
 
