@@ -186,3 +186,190 @@ tfoot th {
 tfoot td {
   font-weight: bold;
 }
+
+/* System settings display */
+#system-settings {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  background-image: var(--paper);
+  padding: 1rem 2rem;
+  border-radius: 10px;
+  border: 2px solid var(--dark-border);
+}
+
+#system-settings p {
+  margin: 0;
+  font-weight: bold;
+  color: var(--dark-border);
+}
+
+/* Form styles */
+.module form fieldset {
+  border: 1px solid var(--dark-border);
+  border-radius: 5px;
+  padding: 1rem;
+  margin: 0.5rem 0;
+}
+
+.module form fieldset legend {
+  font-weight: bold;
+  color: var(--dark-border);
+  padding: 0 0.5rem;
+}
+
+.module form div {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.module form label {
+  min-width: 80px;
+  font-weight: bold;
+  color: var(--dark-border);
+}
+
+.module form input[type="text"],
+.module form input[type="number"] {
+  flex: 1;
+  padding: 0.5rem;
+  border: 1px solid var(--dark-border);
+  border-radius: 3px;
+  background: white;
+}
+
+.module form input[type="button"],
+.module form button {
+  padding: 0.5rem 1rem;
+  background-color: var(--dark-border);
+  color: white;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.module form input[type="button"]:hover,
+.module form button:hover {
+  background-color: #333;
+}
+
+.module form select {
+  padding: 0.5rem;
+  border: 1px solid var(--dark-border);
+  border-radius: 3px;
+  background: white;
+}
+
+/* Drag and drop styles */
+.choices ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.choices li {
+  padding: 0.5rem;
+  background: var(--light-border);
+  border: 1px solid var(--dark-border);
+  border-radius: 3px;
+  margin: 0.25rem 0;
+  cursor: grab;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.choices li.dragging {
+  opacity: 0.5;
+  background: #fff;
+  border-color: #007bff;
+}
+
+.choices li button.remove-choice-btn {
+  background: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 3px;
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.choices li button.remove-choice-btn:hover {
+  background: #c82333;
+}
+
+/* Error messages */
+.run-vote-error {
+  color: #dc3545;
+  font-weight: bold;
+  margin-left: 1rem;
+}
+
+/* Preference table */
+.preference-table {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.preference-table caption {
+  caption-side: top;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+  color: var(--dark-border);
+}
+
+.preference-table th,
+.preference-table td {
+  text-align: center;
+  padding: 0.5rem;
+}
+
+/* Result display */
+#result-container .module p {
+  font-size: 1.2rem;
+  font-weight: bold;
+  text-align: center;
+  padding: 1rem;
+}
+
+/* Dropdown menu buttons */
+.dropdown-menu input[type="button"] {
+  background: none;
+  border: none;
+  color: var(--dark-border);
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  text-align: left;
+}
+
+.dropdown-menu input[type="button"]:hover {
+  text-decoration: underline;
+}
+
+.dropdown-menu li {
+  margin: 0.5rem 0;
+}
+
+.dropdown-menu span {
+  margin-left: 0.5rem;
+  font-weight: bold;
+}
+
+/* Add player container */
+#add-player-container {
+  margin-top: 1rem;
+}
+
+/* Election container */
+#election-container .module form > div {
+  margin: 1rem 0;
+}
+
+#election-container .module fieldset {
+  margin: 1rem 0;
+}

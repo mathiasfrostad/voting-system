@@ -5,6 +5,13 @@
 
 import { PlayerRecord } from "../client/api";
 
+/** Simple HTML escaping */
+function escapeHtml(text: string): string {
+	const div = document.createElement("div");
+	div.textContent = text;
+	return div.innerHTML;
+}
+
 /** Creates a player list item element with dropdown menu */
 export function createPlayerElement(
 	player: PlayerRecord,
@@ -160,7 +167,7 @@ function setupDragAndDrop(
 
 /** Helper to find element after cursor during drag */
 function getDragAfterElement(container: HTMLOListElement, y: number): HTMLLIElement | null {
-	const draggableElements = [...container.querySelectorAll("li:not(.dragging)")];
+	const draggableElements = [...container.querySelectorAll("li:not(.dragging)")] as HTMLLIElement[];
 
 	return draggableElements.reduce(
 		(closest, child) => {
