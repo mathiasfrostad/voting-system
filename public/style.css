@@ -51,7 +51,7 @@ h1 {
     padding: 2%;
     background-image: url(images/denim.png);
     
-    gap: 1rem;
+    /* gap: 1rem; */
 }
 
 .dropdown summary {
