@@ -20,6 +20,8 @@ export function createPlayerElement(
 	onGetVoteShare: (id: string) => void,
 	onCheckDictator: (id: string) => void,
 	onCheckVeto: (id: string) => void,
+	onAbstainChange: (id: string, abstain: boolean) => void,
+	abstain: boolean,
 	choices: string[],
 	onChoicesChange: (id: string, newChoices: string[]) => void
 ): HTMLLIElement {
@@ -73,6 +75,24 @@ export function createPlayerElement(
 	vetoSpan.dataset.playerId = player.id;
 	vetoLi.appendChild(vetoSpan);
 	menu.appendChild(vetoLi);
+
+	// Abstain toggle
+	const abstainLi = document.createElement("li");
+	const abstainLabel = document.createElement("label");
+	abstainLabel.style.display = "flex";
+	abstainLabel.style.alignItems = "center";
+	abstainLabel.style.gap = "0.5rem";
+	abstainLabel.style.cursor = "pointer";
+	const abstainCheckbox = document.createElement("input");
+	abstainCheckbox.type = "checkbox";
+	abstainCheckbox.checked = abstain;
+	abstainCheckbox.addEventListener("change", () => {
+		onAbstainChange(player.id, abstainCheckbox.checked);
+	});
+	abstainLabel.appendChild(abstainCheckbox);
+	abstainLabel.appendChild(document.createTextNode("Abstain from vote"));
+	abstainLi.appendChild(abstainLabel);
+	menu.appendChild(abstainLi);
 
 	// Choices - draggable list
 	const choicesLi = document.createElement("li");

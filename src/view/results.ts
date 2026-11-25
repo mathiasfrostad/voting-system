@@ -124,10 +124,6 @@ export function createSystemSettingsModule(
 	const container = document.createElement("div");
 	container.className = "module";
 
-	const h3 = document.createElement("h3");
-	h3.textContent = "System Settings";
-	container.appendChild(h3);
-
 	const settingsDiv = document.createElement("div");
 	settingsDiv.className = "system-settings";
 
@@ -165,7 +161,7 @@ export function createSystemSettingsModule(
 	quotaInput.type = "number";
 	quotaInput.min = "0";
 	quotaInput.step = "1";
-	quotaInput.required = true;
+	quotaInput.placeholder = "current";
 	quotaDiv.appendChild(quotaLabel);
 	quotaDiv.appendChild(quotaInput);
 	fieldset.appendChild(quotaDiv);
@@ -178,7 +174,7 @@ export function createSystemSettingsModule(
 	quorumInput.type = "number";
 	quorumInput.min = "0";
 	quorumInput.step = "1";
-	quorumInput.required = true;
+	quorumInput.placeholder = "current";
 	quorumDiv.appendChild(quorumLabel);
 	quorumDiv.appendChild(quorumInput);
 	fieldset.appendChild(quorumDiv);
@@ -189,8 +185,18 @@ export function createSystemSettingsModule(
 	submitBtn.type = "button";
 	submitBtn.value = "Save Settings";
 	submitBtn.addEventListener("click", () => {
-		const quota = Number.parseInt(quotaInput.value, 10);
-		const quorum = Number.parseInt(quorumInput.value, 10);
+		// Use current values as defaults if fields are left blank
+		const quotaValue = quotaInput.value.trim();
+		const quorumValue = quorumInput.value.trim();
+		
+		// Get current values from stored properties (updated by updateSystemSettingsModule)
+		const currentQuota = (container as any).__currentQuota;
+		const currentQuorum = (container as any).__currentQuorum;
+		
+		// Use entered value or fall back to current value
+		const quota = quotaValue === "" ? currentQuota : Number.parseInt(quotaValue, 10);
+		const quorum = quorumValue === "" ? currentQuorum : Number.parseInt(quorumValue, 10);
+		
 		if (!Number.isNaN(quota) && !Number.isNaN(quorum) && quota >= 0 && quorum >= 0) {
 			onChangeSettings(quota, quorum);
 			quotaInput.value = "";
@@ -215,6 +221,8 @@ export function createSystemSettingsModule(
 	(container as any).__quotaInput = quotaInput;
 	(container as any).__quorumInput = quorumInput;
 	(container as any).__errorDiv = errorDiv;
+	(container as any).__currentQuota = 0;
+	(container as any).__currentQuorum = 0;
 
 	return container;
 }
@@ -234,11 +242,15 @@ export function updateSystemSettingsModule(
 	if (quorumEl) quorumEl.textContent = `Quorum: ${quorum}`;
 	if (totalVotesEl) totalVotesEl.textContent = `Total Votes: ${totalVotes}`;
 
-	// Update form inputs
+	// Update form inputs and store current values
 	const quotaInput = (container as any).__quotaInput as HTMLInputElement;
 	const quorumInput = (container as any).__quorumInput as HTMLInputElement;
 	if (quotaInput) quotaInput.value = String(quota);
 	if (quorumInput) quorumInput.value = String(quorum);
+
+	// Store current values for default fallback
+	(container as any).__currentQuota = quota;
+	(container as any).__currentQuorum = quorum;
 }
 
 /** Sets error message on the settings form */

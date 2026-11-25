@@ -1,16 +1,21 @@
 {
   "players": [
     {
-      "id": "p1",
-      "name": "Alice",
-      "weight": 3
+      "id": "1",
+      "name": "Ben",
+      "weight": 5
     },
     {
-      "id": "p2",
-      "name": "Bob",
-      "weight": 2
+      "id": "2",
+      "name": "Mat",
+      "weight": 5
+    },
+    {
+      "id": "Jack",
+      "name": "Jack",
+      "weight": 10
     }
   ],
-  "quota": 4,
-  "quorum": 2
+  "quota": 11,
+  "quorum": 0
 }

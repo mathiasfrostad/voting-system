@@ -11,7 +11,8 @@ export function createElectionForm(
 	onRemoveChoice: (choice: string) => void,
 	onRunVote: (method: string, ballots: Record<string, string[]>, allowedChoices: string[]) => void,
 	players: PlayerRecord[],
-	playerChoices: Map<string, string[]>
+	playerChoices: Map<string, string[]>,
+	playerAbstain: Map<string, boolean>
 ): HTMLDivElement {
 	const container = document.createElement("div");
 	container.className = "module";
@@ -92,6 +93,10 @@ export function createElectionForm(
 		const method = methodSelect.value;
 		const ballots: Record<string, string[]> = {};
 		playerChoices.forEach((choices, playerId) => {
+			// Skip abstaining players
+			if (playerAbstain.get(playerId) === true) {
+				return;
+			}
 			if (choices.length > 0) {
 				ballots[playerId] = choices;
 			}

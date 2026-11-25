@@ -51,6 +51,7 @@ import {
 let players: PlayerRecord[] = [];
 let allowedChoices: string[] = [];
 let playerChoices: Map<string, string[]> = new Map();
+let playerAbstain: Map<string, boolean> = new Map();
 let currentSystem = { totalVotes: 0, quota: 0, quorum: 0 };
 let editingPlayerId: string | null = null;
 let resultDisplayCreated = false;
@@ -66,11 +67,11 @@ const systemSettingsContainer = document.getElementById("system-settings-contain
 
 // Initialize the application
 async function init(): Promise<void> {
-	await loadSystem();
 	await loadPlayers();
 	setupPlayersUI();
 	setupElectionUI();
 	setupSystemSettingsModule();
+	await loadSystem();
 }
 
 // Load system settings
@@ -106,6 +107,7 @@ function renderPlayersList(): void {
 	playersList.innerHTML = "";
 	players.forEach((player) => {
 		const choices = playerChoices.get(player.id) ?? allowedChoices;
+		const abstain = playerAbstain.get(player.id) ?? false;
 		const li = createPlayerElement(
 			player,
 			onEditPlayer,
@@ -113,11 +115,18 @@ function renderPlayersList(): void {
 			onGetVoteShare,
 			onCheckDictator,
 			onCheckVeto,
+			onAbstainChange,
+			abstain,
 			choices,
 			onPlayerChoicesChange
 		);
 		playersList.appendChild(li);
 	});
+}
+
+// Abstain change handler
+function onAbstainChange(playerId: string, abstain: boolean): void {
+	playerAbstain.set(playerId, abstain);
 }
 
 // Set up players UI
@@ -142,7 +151,8 @@ function setupElectionUI(): void {
 		onRemoveChoice,
 		onRunVote,
 		players,
-		playerChoices
+		playerChoices,
+		playerAbstain
 	);
 	electionContainer.appendChild(electionForm);
 
