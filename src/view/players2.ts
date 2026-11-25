@@ -5,7 +5,9 @@
 import { PlayerRecord } from "../client/api";
 
 /** Creates the "Add Player" form element */
-export function createAddPlayerForm(onSubmit: (id: string, name: string, weight: number) => void): HTMLFormElement {
+export function createAddPlayerForm(
+	onSubmit: (id: string, name: string, weight: number, quota?: number, quorum?: number) => void
+): HTMLFormElement {
 	const form = document.createElement("form");
 	const fieldset = document.createElement("fieldset");
 	const legend = document.createElement("legend");
@@ -47,6 +49,32 @@ export function createAddPlayerForm(onSubmit: (id: string, name: string, weight:
 	weightDiv.appendChild(weightInput);
 	fieldset.appendChild(weightDiv);
 
+	// Quota field (optional)
+	const quotaDiv = document.createElement("div");
+	const quotaLabel = document.createElement("label");
+	quotaLabel.textContent = "quota (optional)";
+	const quotaInput = document.createElement("input");
+	quotaInput.type = "number";
+	quotaInput.min = "0";
+	quotaInput.step = "1";
+	quotaInput.placeholder = "auto";
+	quotaDiv.appendChild(quotaLabel);
+	quotaDiv.appendChild(quotaInput);
+	fieldset.appendChild(quotaDiv);
+
+	// Quorum field (optional)
+	const quorumDiv = document.createElement("div");
+	const quorumLabel = document.createElement("label");
+	quorumLabel.textContent = "quorum (optional)";
+	const quorumInput = document.createElement("input");
+	quorumInput.type = "number";
+	quorumInput.min = "0";
+	quorumInput.step = "1";
+	quorumInput.placeholder = "auto";
+	quorumDiv.appendChild(quorumLabel);
+	quorumDiv.appendChild(quorumInput);
+	fieldset.appendChild(quorumDiv);
+
 	// Submit button
 	const submitDiv = document.createElement("div");
 	const submitBtn = document.createElement("input");
@@ -56,11 +84,15 @@ export function createAddPlayerForm(onSubmit: (id: string, name: string, weight:
 		const id = idInput.value.trim();
 		const name = nameInput.value.trim();
 		const weight = Number.parseInt(weightInput.value, 10);
+		const quota = quotaInput.value ? Number.parseInt(quotaInput.value, 10) : undefined;
+		const quorum = quorumInput.value ? Number.parseInt(quorumInput.value, 10) : undefined;
 		if (id && name && !Number.isNaN(weight) && weight > 0) {
-			onSubmit(id, name, weight);
+			onSubmit(id, name, weight, quota, quorum);
 			idInput.value = "";
 			nameInput.value = "";
 			weightInput.value = "";
+			quotaInput.value = "";
+			quorumInput.value = "";
 		}
 	});
 	submitDiv.appendChild(submitBtn);
@@ -73,7 +105,7 @@ export function createAddPlayerForm(onSubmit: (id: string, name: string, weight:
 /** Creates an "Edit Player" form element */
 export function createEditPlayerForm(
 	player: PlayerRecord,
-	onSubmit: (id: string, name: string, weight: number) => void,
+	onSubmit: (id: string, name: string, weight: number, quota?: number, quorum?: number) => void,
 	onCancel: () => void
 ): HTMLFormElement {
 	const form = document.createElement("form");
@@ -82,17 +114,12 @@ export function createEditPlayerForm(
 	legend.textContent = `Edit Player: ${player.name}`;
 	fieldset.appendChild(legend);
 
-	// ID field (read-only)
-	const idDiv = document.createElement("div");
-	const idLabel = document.createElement("label");
-	idLabel.textContent = "id";
+	// ID field (hidden, not displayed but included in form data)
 	const idInput = document.createElement("input");
-	idInput.type = "text";
+	idInput.type = "hidden";
+	idInput.name = "id";
 	idInput.value = player.id;
-	idInput.readOnly = true;
-	idDiv.appendChild(idLabel);
-	idDiv.appendChild(idInput);
-	fieldset.appendChild(idDiv);
+	form.appendChild(idInput);
 
 	// Name field
 	const nameDiv = document.createElement("div");
@@ -100,6 +127,7 @@ export function createEditPlayerForm(
 	nameLabel.textContent = "name";
 	const nameInput = document.createElement("input");
 	nameInput.type = "text";
+	nameInput.name = "name";
 	nameInput.value = player.name;
 	nameInput.required = true;
 	nameDiv.appendChild(nameLabel);
@@ -112,6 +140,7 @@ export function createEditPlayerForm(
 	weightLabel.textContent = "weight";
 	const weightInput = document.createElement("input");
 	weightInput.type = "number";
+	weightInput.name = "weight";
 	weightInput.min = "1";
 	weightInput.step = "1";
 	weightInput.value = String(player.weight);
@@ -119,6 +148,34 @@ export function createEditPlayerForm(
 	weightDiv.appendChild(weightLabel);
 	weightDiv.appendChild(weightInput);
 	fieldset.appendChild(weightDiv);
+
+	// Quota field (optional)
+	const quotaDiv = document.createElement("div");
+	const quotaLabel = document.createElement("label");
+	quotaLabel.textContent = "quota (optional)";
+	const quotaInput = document.createElement("input");
+	quotaInput.type = "number";
+	quotaInput.name = "quota";
+	quotaInput.min = "0";
+	quotaInput.step = "1";
+	quotaInput.placeholder = "auto";
+	quotaDiv.appendChild(quotaLabel);
+	quotaDiv.appendChild(quotaInput);
+	fieldset.appendChild(quotaDiv);
+
+	// Quorum field (optional)
+	const quorumDiv = document.createElement("div");
+	const quorumLabel = document.createElement("label");
+	quorumLabel.textContent = "quorum (optional)";
+	const quorumInput = document.createElement("input");
+	quorumInput.type = "number";
+	quorumInput.name = "quorum";
+	quorumInput.min = "0";
+	quorumInput.step = "1";
+	quorumInput.placeholder = "auto";
+	quorumDiv.appendChild(quorumLabel);
+	quorumDiv.appendChild(quorumInput);
+	fieldset.appendChild(quorumDiv);
 
 	// Buttons
 	const buttonDiv = document.createElement("div");
@@ -128,8 +185,10 @@ export function createEditPlayerForm(
 	submitBtn.addEventListener("click", () => {
 		const name = nameInput.value.trim();
 		const weight = Number.parseInt(weightInput.value, 10);
+		const quota = quotaInput.value ? Number.parseInt(quotaInput.value, 10) : undefined;
+		const quorum = quorumInput.value ? Number.parseInt(quorumInput.value, 10) : undefined;
 		if (name && !Number.isNaN(weight) && weight > 0) {
-			onSubmit(player.id, name, weight);
+			onSubmit(player.id, name, weight, quota, quorum);
 		}
 	});
 	buttonDiv.appendChild(submitBtn);

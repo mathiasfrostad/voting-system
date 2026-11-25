@@ -116,3 +116,135 @@ export function updateSystemSettingsDisplay(quota: number, quorum: number, total
 	if (quorumEl) quorumEl.textContent = `Quorum: ${quorum}`;
 	if (totalVotesEl) totalVotesEl.textContent = `Total Votes: ${totalVotes}`;
 }
+
+/** Creates the system settings as a module (like Players module) */
+export function createSystemSettingsModule(
+	onChangeSettings: (quota: number, quorum: number) => void
+): HTMLDivElement {
+	const container = document.createElement("div");
+	container.className = "module";
+
+	const h3 = document.createElement("h3");
+	h3.textContent = "System Settings";
+	container.appendChild(h3);
+
+	const settingsDiv = document.createElement("div");
+	settingsDiv.className = "system-settings";
+
+	const quotaP = document.createElement("p");
+	quotaP.id = "quota-display";
+	quotaP.textContent = "Quota: 0";
+	settingsDiv.appendChild(quotaP);
+
+	const quorumP = document.createElement("p");
+	quorumP.id = "quorum-display";
+	quorumP.textContent = "Quorum: 0";
+	settingsDiv.appendChild(quorumP);
+
+	const totalVotesP = document.createElement("p");
+	totalVotesP.id = "total-votes-display";
+	totalVotesP.textContent = "Total Votes: 0";
+	settingsDiv.appendChild(totalVotesP);
+
+	container.appendChild(settingsDiv);
+
+	// Change Settings Form
+	const form = document.createElement("form");
+	form.className = "change-settings-form";
+
+	const fieldset = document.createElement("fieldset");
+	const legend = document.createElement("legend");
+	legend.textContent = "Change Settings";
+	fieldset.appendChild(legend);
+
+	// Quota field
+	const quotaDiv = document.createElement("div");
+	const quotaLabel = document.createElement("label");
+	quotaLabel.textContent = "quota";
+	const quotaInput = document.createElement("input");
+	quotaInput.type = "number";
+	quotaInput.min = "0";
+	quotaInput.step = "1";
+	quotaInput.required = true;
+	quotaDiv.appendChild(quotaLabel);
+	quotaDiv.appendChild(quotaInput);
+	fieldset.appendChild(quotaDiv);
+
+	// Quorum field
+	const quorumDiv = document.createElement("div");
+	const quorumLabel = document.createElement("label");
+	quorumLabel.textContent = "quorum";
+	const quorumInput = document.createElement("input");
+	quorumInput.type = "number";
+	quorumInput.min = "0";
+	quorumInput.step = "1";
+	quorumInput.required = true;
+	quorumDiv.appendChild(quorumLabel);
+	quorumDiv.appendChild(quorumInput);
+	fieldset.appendChild(quorumDiv);
+
+	// Submit button
+	const submitDiv = document.createElement("div");
+	const submitBtn = document.createElement("input");
+	submitBtn.type = "button";
+	submitBtn.value = "Save Settings";
+	submitBtn.addEventListener("click", () => {
+		const quota = Number.parseInt(quotaInput.value, 10);
+		const quorum = Number.parseInt(quorumInput.value, 10);
+		if (!Number.isNaN(quota) && !Number.isNaN(quorum) && quota >= 0 && quorum >= 0) {
+			onChangeSettings(quota, quorum);
+			quotaInput.value = "";
+			quorumInput.value = "";
+		}
+	});
+	submitDiv.appendChild(submitBtn);
+	fieldset.appendChild(submitDiv);
+
+	// Error message
+	const errorDiv = document.createElement("div");
+	errorDiv.className = "settings-error";
+	errorDiv.style.color = "red";
+	errorDiv.style.marginTop = "0.5rem";
+	errorDiv.style.fontSize = "0.9rem";
+	fieldset.appendChild(errorDiv);
+
+	form.appendChild(fieldset);
+	container.appendChild(form);
+
+	// Store references for updating
+	(container as any).__quotaInput = quotaInput;
+	(container as any).__quorumInput = quorumInput;
+	(container as any).__errorDiv = errorDiv;
+
+	return container;
+}
+
+/** Updates the system settings module display values and form inputs */
+export function updateSystemSettingsModule(
+	container: HTMLDivElement,
+	quota: number,
+	quorum: number,
+	totalVotes: number
+): void {
+	const quotaEl = document.getElementById("quota-display");
+	const quorumEl = document.getElementById("quorum-display");
+	const totalVotesEl = document.getElementById("total-votes-display");
+
+	if (quotaEl) quotaEl.textContent = `Quota: ${quota}`;
+	if (quorumEl) quorumEl.textContent = `Quorum: ${quorum}`;
+	if (totalVotesEl) totalVotesEl.textContent = `Total Votes: ${totalVotes}`;
+
+	// Update form inputs
+	const quotaInput = (container as any).__quotaInput as HTMLInputElement;
+	const quorumInput = (container as any).__quorumInput as HTMLInputElement;
+	if (quotaInput) quotaInput.value = String(quota);
+	if (quorumInput) quorumInput.value = String(quorum);
+}
+
+/** Sets error message on the settings form */
+export function setSystemSettingsError(container: HTMLDivElement, error: string | null): void {
+	const errorDiv = (container as any).__errorDiv as HTMLDivElement;
+	if (errorDiv) {
+		errorDiv.textContent = error ?? "";
+	}
+}

@@ -41,9 +41,10 @@ import {
 import {
 	createPreferenceTable,
 	createResultDisplay,
-createSystemSettingsDisplay,
-	updateSystemSettingsDisplay,
+	createSystemSettingsModule,
+	updateSystemSettingsModule,
 	updateResultDisplay,
+	setSystemSettingsError,
 } from "./view/results";
 
 // State
@@ -52,6 +53,8 @@ let allowedChoices: string[] = [];
 let playerChoices: Map<string, string[]> = new Map();
 let currentSystem = { totalVotes: 0, quota: 0, quorum: 0 };
 let editingPlayerId: string | null = null;
+let resultDisplayCreated = false;
+let systemSettingsModule: HTMLDivElement | null = null;
 
 // DOM Elements
 const playersList = document.getElementById("players-list") as HTMLUListElement;
@@ -59,6 +62,7 @@ const addPlayerContainer = document.getElementById("add-player-container") as HT
 const electionContainer = document.getElementById("election-container") as HTMLDivElement;
 const preferenceTableContainer = document.getElementById("preference-table-container") as HTMLDivElement;
 const resultContainer = document.getElementById("result-container") as HTMLDivElement;
+const systemSettingsContainer = document.getElementById("system-settings-container") as HTMLDivElement;
 
 // Initialize the application
 async function init(): Promise<void> {
@@ -66,7 +70,7 @@ async function init(): Promise<void> {
 	await loadPlayers();
 	setupPlayersUI();
 	setupElectionUI();
-	setupSystemSettingsUI();
+	setupSystemSettingsModule();
 }
 
 // Load system settings
@@ -78,7 +82,9 @@ async function loadSystem(): Promise<void> {
 			quota: result.value.quota,
 			quorum: result.value.quorum,
 		};
-		updateSystemSettingsDisplay(currentSystem.quota, currentSystem.quorum, currentSystem.totalVotes);
+		if (systemSettingsModule) {
+			updateSystemSettingsModule(systemSettingsModule, currentSystem.quota, currentSystem.quorum, currentSystem.totalVotes);
+		}
 	} else {
 		console.error("Failed to load system:", result.error);
 	}
@@ -120,6 +126,14 @@ function setupPlayersUI(): void {
 	addPlayerContainer.appendChild(addPlayerForm);
 }
 
+// Set up system settings as a module within the players section
+function setupSystemSettingsModule(): void {
+	if (systemSettingsContainer) {
+		systemSettingsModule = createSystemSettingsModule(onChangeSettings);
+		systemSettingsContainer.appendChild(systemSettingsModule);
+	}
+}
+
 // Set up election UI
 function setupElectionUI(): void {
 	const electionForm = createElectionForm(
@@ -132,24 +146,32 @@ function setupElectionUI(): void {
 	);
 	electionContainer.appendChild(electionForm);
 
-	const resultDisplay = createResultDisplay();
-	resultContainer.appendChild(resultDisplay);
+	// Only create result display once
+	if (!resultDisplayCreated) {
+		const resultDisplay = createResultDisplay();
+		resultContainer.appendChild(resultDisplay);
+		resultDisplayCreated = true;
+	}
 
 	preferenceTableContainer.innerHTML = "<h3>Preference Table</h3>";
 }
 
-// Set up system settings UI
-function setupSystemSettingsUI(): void {
-	const systemDisplay = createSystemSettingsDisplay();
-	const header = document.querySelector("body > h1") as HTMLElement;
-	if (header) {
-		header.insertAdjacentElement("afterend", systemDisplay);
+// Change system settings handler
+async function onChangeSettings(quota: number, quorum: number): Promise<void> {
+	if (!systemSettingsModule) return;
+	setSystemSettingsError(systemSettingsModule, null);
+	const result = await updateSettings(quota, quorum);
+	if (result.ok) {
+		await loadSystem();
+	} else {
+		setSystemSettingsError(systemSettingsModule, result.error);
 	}
 }
+
 // Event handlers
 
-async function onAddPlayer(id: string, name: string, weight: number): Promise<void> {
-	const result = await createPlayer(id, name, weight);
+async function onAddPlayer(id: string, name: string, weight: number, quota?: number, quorum?: number): Promise<void> {
+	const result = await createPlayer(id, name, weight, quota, quorum);
 	if (result.ok) {
 		await loadSystem();
 		await loadPlayers();
@@ -167,8 +189,8 @@ function onEditPlayer(player: PlayerRecord): void {
 		if (li) {
 			const editForm = createEditPlayerForm(
 				player,
-				async (id, name, weight) => {
-					const result = await updatePlayer(id, name, weight);
+				async (id, name, weight, quota, quorum) => {
+					const result = await updatePlayer(id, name, weight, quota, quorum);
 					if (result.ok) {
 						await loadSystem();
 						await loadPlayers();

@@ -11,6 +11,6 @@
       "weight": 2
     }
   ],
-  "quota": 3,
-  "quorum": 0
+  "quota": 4,
+  "quorum": 2
 }
