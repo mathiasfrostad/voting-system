@@ -106,6 +106,7 @@ export function createAddPlayerForm(
 export function createEditPlayerForm(
 	player: PlayerRecord,
 	onSubmit: (id: string, name: string, weight: number, quota?: number, quorum?: number) => void,
+	onDelete: (id: string, quota?: number, quorum?: number) => void,
 	onCancel: () => void
 ): HTMLFormElement {
 	const form = document.createElement("form");
@@ -192,6 +193,18 @@ export function createEditPlayerForm(
 		}
 	});
 	buttonDiv.appendChild(submitBtn);
+
+	const deleteBtn = document.createElement("input");
+	deleteBtn.type = "button";
+	deleteBtn.value = "Delete";
+	deleteBtn.addEventListener("click", () => {
+		const quota = quotaInput.value.trim() ? Number(quotaInput.value) : undefined;
+		const quorum = quorumInput.value.trim() ? Number(quorumInput.value) : undefined;
+		if ((quota === undefined || Number.isInteger(quota)) && (quorum === undefined || Number.isInteger(quorum))) {
+			onDelete(player.id, quota, quorum);
+		}
+	});
+	buttonDiv.appendChild(deleteBtn);
 
 	const cancelBtn = document.createElement("input");
 	cancelBtn.type = "button";

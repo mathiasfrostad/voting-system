@@ -111,7 +111,6 @@ function renderPlayersList(): void {
 		const li = createPlayerElement(
 			player,
 			onEditPlayer,
-			onDeletePlayer,
 			onGetVoteShare,
 			onCheckDictator,
 			onCheckVeto,
@@ -210,6 +209,7 @@ function onEditPlayer(player: PlayerRecord): void {
 						alert(`Error updating player: ${result.error}`);
 					}
 				},
+				(id, quota, quorum) => onDeletePlayer(id, quota, quorum),
 				() => {
 					editingPlayerId = null;
 					renderPlayersList();
@@ -221,10 +221,10 @@ function onEditPlayer(player: PlayerRecord): void {
 	}
 }
 
-async function onDeletePlayer(id: string): Promise<void> {
+async function onDeletePlayer(id: string, quota?: number, quorum?: number): Promise<void> {
 	if (!confirm(`Delete player ${id}?`)) return;
 
-	const result = await deletePlayer(id);
+	const result = await deletePlayer(id, quota, quorum);
 	if (result.ok) {
 		await loadSystem();
 		await loadPlayers();

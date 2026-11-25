@@ -16,7 +16,6 @@ function escapeHtml(text: string): string {
 export function createPlayerElement(
 	player: PlayerRecord,
 	onEdit: (player: PlayerRecord) => void,
-	onDelete: (id: string) => void,
 	onGetVoteShare: (id: string) => void,
 	onCheckDictator: (id: string) => void,
 	onCheckVeto: (id: string) => void,
@@ -115,7 +114,7 @@ export function createPlayerElement(
 	choicesLi.appendChild(choicesModule);
 	menu.appendChild(choicesLi);
 
-	// Edit/Delete buttons in summary
+	// Edit button in summary
 	const editBtn = document.createElement("input");
 	editBtn.type = "button";
 	editBtn.value = "edit";
@@ -125,14 +124,6 @@ export function createPlayerElement(
 	});
 	summary.appendChild(editBtn);
 
-	const deleteBtn = document.createElement("input");
-	deleteBtn.type = "button";
-	deleteBtn.value = "delete";
-	deleteBtn.addEventListener("click", (e) => {
-		e.stopPropagation();
-		onDelete(player.id);
-	});
-	summary.appendChild(deleteBtn);
 
 	details.appendChild(menu);
 	li.appendChild(details);
