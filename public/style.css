@@ -4,15 +4,6 @@
   --paper: url(images/seamless_paper_texture.webp);
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}
 
 body {
     background-image: url(images/roughcloth.png);
@@ -55,31 +46,12 @@ h1 {
 }
 
 
-.welcome h1{
-    font-size: clamp(1rem, 10cqw, 13rem);
-    color: white;
-}
-
 .container {
     display: flex;
     padding: 2%;
     background-image: url(images/denim.png);
     
     gap: 1rem;
-}
-
-.nav {
-    padding: 1%;
-    background-image: url(images/felt.png);
-    border-radius: 5px;
-    top: 2%;
-    flex-shrink: 0;
-    position: sticky;
-    align-self: flex-start;
-}
-
-.nav a {
-    text-decoration: none;
 }
 
 .dropdown summary {
@@ -130,17 +102,10 @@ a:hover {
     gap: 1rem;
 }
 
-.module > img {
-
-    max-inline-size: 50%;
-    /* min-height: 300px;
-    inline-size: 300px;
-    aspect-ratio: 1;
-    object-fit: cover;
-    
-    width: auto;
-
-    border-style: none; */
+.module ul {
+    list-style: none;
+    padding: 0px;
+    margin: 0;
 }
 
 footer {
@@ -180,4 +145,44 @@ footer * ul {
         max-inline-size: 100%;
     }
 
+}
+table {
+  border-collapse: collapse;
+  border: 2px solid rgb(140 140 140);
+  font-family: sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+}
+
+caption {
+  caption-side: bottom;
+  padding: 10px;
+  font-weight: bold;
+}
+
+thead,
+tfoot {
+  background-color: rgb(228 240 245);
+}
+
+th,
+td {
+  border: 1px solid rgb(160 160 160);
+  padding: 8px 10px;
+}
+
+td:last-of-type {
+  text-align: center;
+}
+
+tbody > tr:nth-of-type(even) {
+  background-color: rgb(237 238 242);
+}
+
+tfoot th {
+  text-align: right;
+}
+
+tfoot td {
+  font-weight: bold;
 }

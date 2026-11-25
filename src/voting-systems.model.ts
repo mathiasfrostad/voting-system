@@ -361,7 +361,7 @@ export type PreferenceColumn = {
  */
 type PreferenceTable = Map<string, PreferenceColumn>;
 
-export type SupportedMethods = "plurality" | "irv" | "condorcet" | "borda";
+export type SupportedMethods = "plurality" | "borda" // | "irv" | "condorcet";
 
 /**
  * Makes a preference table based on the votingSystem, ballots, and allowedChoices

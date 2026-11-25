@@ -6,8 +6,155 @@
 		<link rel="stylesheet" href="style.css">
 	</head>
 	<body>
-		<h1>CPSC 210 Project</h1>
-		<p>The server is running. Try <a href="health">/health</a>.</p>
-		<p>In Phase 3, replace this page with your own and add <code>src/browser.ts</code>. <code>pnpm start</code> bundles it into <code>app.js</code>.</p>
+		<h1>Voting System</h1>
+		<p>Quota: #</p>
+		<p>Quorum: #</p>
+		<p>Total Votes: #</p>
+		<!-- I don't know why these are so spaced out -->
+		<div class="container">
+			<div class="content">
+            	<h2>Players</h2>
+				<div class="module">
+					<ul>
+						<li>
+							<details class="dropdown">
+								<summary> <b>Joe</b>  id: {1234} weight: {5} <input type="button" value="edit"> <input type="button" value="delete"></summary>
+								<ul class="dropdown-menu">
+									<li><input type="button" value="Get vote share:"> 55%</li>
+									<li><input type="button" value="Is dictator?"> yes</li>
+									<li><input type="button" value="Has veto?"> yes</li>
+									<li>Choices: (drag to reorder) <div class="module"><div class="choices"><ol><li>apple</li><li>banana</li><li>orange</li></ol></div></div></li>
+								</ul>
+							</details>
+						</li>
+						<li>
+							<details class="dropdown">
+								<summary> <b>Mat</b>  id: {1234} weight: {5} <input type="button" value="edit"> <input type="button" value="delete"></summary>
+								<ul class="dropdown-menu">
+									<li><input type="button" value="Get vote share:"> 15%</li>
+									<li><input type="button" value="Is dictator?"> no</li>
+									<li><input type="button" value="Has veto?"> no</li>
+									<li>Choices: (drag to reorder) <div class="module"><div class="choices"><ol><li>banana</li><li>apple</li><li>orange</li></ol></div></div></li>
+								</ul>
+							</details>
+						</li>
+						<li><details class="dropdown">
+								<summary> <b>Ben</b>  id: {1234} weight: {5} <input type="button" value="edit"> <input type="button" value="delete"></summary>
+								<ul class="dropdown-menu">
+									<li><input type="button" value="Get vote share:"></li>
+									<li><input type="button" value="Is dictator?"></li>
+									<li><input type="button" value="Has veto?"></li>
+									<li>Choices: (drag to reorder) <div class="module"><div class="choices"><ol><li>orange</li><li>banana</li><li>apple</li></ol></div></div></li>
+								</ul>
+							</details>
+						</li>
+						<li><details class="dropdown">
+								<summary> <b>Alice</b>  id: {1234} weight: {5} <input type="button" value="edit"> <input type="button" value="delete"></summary>
+								<ul class="dropdown-menu">
+									<li><input type="button" value="Get vote share:"></li>
+									<li><input type="button" value="Is dictator?"></li>
+									<li><input type="button" value="Has veto?"></li>
+									<li>Choices: (drag to reorder) <div class="module"><div class="choices"><ol><li>apple</li><li>banana</li><li>orange</li></ol></div></div></li>
+								</ul>
+							</details>
+						</li>
+					</ul>
+					<form><fieldset>
+						<legend>Add New Player</legend>
+						<div>
+							<label>id</label>
+							<input type="text">
+						</div>
+						<div>
+							<label>name</label>
+							<input type="text">
+						</div>
+						<div>
+							<label>weight</label>
+							<input type="number">
+						</div>
+						<div>
+							<input type="button" value="add +">
+						</div>
+					</fieldset></form>
+				</div>
+				<h2>Run A Vote</h2>
+				<div class="module">
+					<form>
+						<div>
+								<label>Methods</label>
+								<select>
+									<option>Plurality</option>
+									<option>Borda Count</option>
+								</select>
+							<fieldset> <legend>Choices</legend>
+								<div class="module">
+									<div class="choices">
+										<ol>
+											<li>orange</li>
+											<li>banana</li>
+											<li>apple</li>
+										</ol>
+									</div>
+								</div>
+								<div>
+									<label>choice:</label>
+									<input type="text">
+									<input type="button" value="add choice">
+								</div>
+							</fieldset>
+							<input type="button" value="Run Vote">
+						</div>
+					</form>
+					<div><h3>Preference table </h3> <table>
+								<caption>
+									Front-end web developer course 2021
+								</caption>
+								<thead>
+									<tr>
+									<th scope="col">Person</th>
+									<th scope="col">Most interest in</th>
+									<th scope="col">Age</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr>
+									<th scope="row">Chris</th>
+									<td>HTML tables</td>
+									<td>22</td>
+									</tr>
+									<tr>
+									<th scope="row">Dennis</th>
+									<td>Web accessibility</td>
+									<td>45</td>
+									</tr>
+									<tr>
+									<th scope="row">Sarah</th>
+									<td>JavaScript frameworks</td>
+									<td>29</td>
+									</tr>
+									<tr>
+									<th scope="row">Karen</th>
+									<td>Web performance</td>
+									<td>36</td>
+									</tr>
+								</tbody>
+								<tfoot>
+									<tr>
+									<th scope="row" colspan="2">Average age</th>
+									<td>33</td>
+									</tr>
+								</tfoot>
+								</table>
+					</div>
+				</div>
+
+				<h2>Result:</h2>
+				<div class="module"><p>"Not run yet" | "Apple" | "Error: tie"</p></div>
+
+				<p>The server is running. Try <a href="health">/health</a>.</p>
+				<p>In Phase 3, replace this page with your own and add <code>src/browser.ts</code>. <code>pnpm start</code> bundles it into <code>app.js</code>.</p>
+			</div>
+		</div>
 	</body>
 </html>
