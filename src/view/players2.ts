@@ -20,6 +20,7 @@ export function createAddPlayerForm(
 	idLabel.textContent = "id";
 	const idInput = document.createElement("input");
 	idInput.type = "text";
+	idInput.className = "player-text-input";
 	idInput.required = true;
 	idDiv.appendChild(idLabel);
 	idDiv.appendChild(idInput);
@@ -31,6 +32,7 @@ export function createAddPlayerForm(
 	nameLabel.textContent = "name";
 	const nameInput = document.createElement("input");
 	nameInput.type = "text";
+	nameInput.className = "player-text-input";
 	nameInput.required = true;
 	nameDiv.appendChild(nameLabel);
 	nameDiv.appendChild(nameInput);
@@ -42,6 +44,7 @@ export function createAddPlayerForm(
 	weightLabel.textContent = "weight";
 	const weightInput = document.createElement("input");
 	weightInput.type = "number";
+	weightInput.className = "player-number-input";
 	weightInput.min = "1";
 	weightInput.step = "1";
 	weightInput.required = true;
@@ -55,6 +58,7 @@ export function createAddPlayerForm(
 	quotaLabel.textContent = "quota (optional)";
 	const quotaInput = document.createElement("input");
 	quotaInput.type = "number";
+	quotaInput.className = "player-number-input";
 	quotaInput.min = "0";
 	quotaInput.step = "1";
 	quotaInput.placeholder = "auto";
@@ -68,6 +72,7 @@ export function createAddPlayerForm(
 	quorumLabel.textContent = "quorum (optional)";
 	const quorumInput = document.createElement("input");
 	quorumInput.type = "number";
+	quorumInput.className = "player-number-input";
 	quorumInput.min = "0";
 	quorumInput.step = "1";
 	quorumInput.placeholder = "auto";
@@ -128,6 +133,7 @@ export function createEditPlayerForm(
 	nameLabel.textContent = "name";
 	const nameInput = document.createElement("input");
 	nameInput.type = "text";
+	nameInput.className = "player-text-input";
 	nameInput.name = "name";
 	nameInput.value = player.name;
 	nameInput.required = true;
@@ -141,6 +147,7 @@ export function createEditPlayerForm(
 	weightLabel.textContent = "weight";
 	const weightInput = document.createElement("input");
 	weightInput.type = "number";
+	weightInput.className = "player-number-input";
 	weightInput.name = "weight";
 	weightInput.min = "1";
 	weightInput.step = "1";
@@ -156,6 +163,7 @@ export function createEditPlayerForm(
 	quotaLabel.textContent = "quota (optional)";
 	const quotaInput = document.createElement("input");
 	quotaInput.type = "number";
+	quotaInput.className = "player-number-input";
 	quotaInput.name = "quota";
 	quotaInput.min = "0";
 	quotaInput.step = "1";
@@ -170,6 +178,7 @@ export function createEditPlayerForm(
 	quorumLabel.textContent = "quorum (optional)";
 	const quorumInput = document.createElement("input");
 	quorumInput.type = "number";
+	quorumInput.className = "player-number-input";
 	quorumInput.name = "quorum";
 	quorumInput.min = "0";
 	quorumInput.step = "1";

@@ -68,6 +68,7 @@ export function createElectionForm(
 	addChoiceLabel.textContent = "choice:";
 	const addChoiceInput = document.createElement("input");
 	addChoiceInput.type = "text";
+	addChoiceInput.className = "add-choice-input";
 	const addChoiceBtn = document.createElement("input");
 	addChoiceBtn.type = "button";
 	addChoiceBtn.value = "add choice";
@@ -118,19 +119,11 @@ export function createElectionForm(
 	resultSection.appendChild(resultContainer);
 	runVoteDiv.appendChild(resultSection);
 
-	// Error message for run vote
-	const runVoteError = document.createElement("span");
-	runVoteError.className = "run-vote-error";
-	runVoteError.style.color = "red";
-	runVoteError.style.marginLeft = "10px";
-	runVoteDiv.appendChild(runVoteError);
-
 	form.appendChild(runVoteDiv);
 	container.appendChild(form);
 
 	// Store references for later updates
 	(container as any).__choicesOl = ol;
-	(container as any).__runVoteError = runVoteError;
 	(container as any).__resultContainer = resultContainer;
 
 	return container;
@@ -153,13 +146,5 @@ export function updateAllowedChoices(container: HTMLDivElement, choices: string[
 			li.appendChild(removeBtn);
 			ol.appendChild(li);
 		});
-	}
-}
-
-/** Updates the run vote error message */
-export function setRunVoteError(container: HTMLDivElement, error: string | null): void {
-	const errorSpan = (container as any).__runVoteError as HTMLSpanElement;
-	if (errorSpan) {
-		errorSpan.textContent = error ?? "";
 	}
 }

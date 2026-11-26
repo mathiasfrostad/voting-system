@@ -1,16 +1,16 @@
 {
   "players": [
     {
-      "id": "1",
-      "name": "Ben",
-      "weight": 5
-    },
-    {
       "id": "2",
       "name": "Mat",
       "weight": 4
+    },
+    {
+      "id": "4",
+      "name": "5",
+      "weight": 6
     }
   ],
-  "quota": 6,
+  "quota": 10,
   "quorum": 6
 }

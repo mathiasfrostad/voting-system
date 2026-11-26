@@ -316,11 +316,27 @@ tbody > tr:nth-of-type(even) {
 
 .module form input[type="text"],
 .module form input[type="number"] {
-  flex: 1;
   padding: 0.5rem;
   border: 1px solid var(--dark-border);
   border-radius: 3px;
   background: white;
+}
+
+.add-choice-input,
+.player-text-input {
+  width: min(100%, 22rem);
+  max-width: 22rem;
+  flex: 0 1 22rem;
+}
+
+.player-number-input {
+  width: min(100%, 10rem);
+  max-width: 10rem;
+  flex: 0 1 10rem;
+}
+
+#election-container .add-choice-input {
+  flex: 0 1 22rem;
 }
 
 .module form input[type="button"],

@@ -35,7 +35,6 @@ import {
 import {
 	createElectionForm,
 	updateAllowedChoices,
-	setRunVoteError,
 } from "./view/election";
 
 import {
@@ -288,24 +287,18 @@ async function onRunVote(method: string, ballots: Record<string, string[]>, allo
 	const electionForm = electionContainer.querySelector(".module") as HTMLDivElement;
 	const resultContainer = electionForm.querySelector(".result-container") as HTMLDivElement;
 	preferenceTableContainer.replaceChildren();
-	if (electionForm) {
-		setRunVoteError(electionForm, null);
-	}
 
 	if (allowedChoicesList.length === 0) {
-		if (electionForm) setRunVoteError(electionForm, "No choices added");
 		updateResultDisplay(resultContainer, null, "No choices added");
 		return;
 	}
 
 	if (!method) {
-		if (electionForm) setRunVoteError(electionForm, "No method selected");
 		updateResultDisplay(resultContainer, null, "No method selected");
 		return;
 	}
 
 	if (Object.keys(ballots).length === 0) {
-		if (electionForm) setRunVoteError(electionForm, "No ballots submitted");
 		updateResultDisplay(resultContainer, null, "No ballots submitted");
 		return;
 	}
@@ -323,7 +316,6 @@ async function onRunVote(method: string, ballots: Record<string, string[]>, allo
 		const table = createPreferenceTable(preferenceTable, allowedChoicesList);
 		preferenceTableContainer.appendChild(table);
 	} else {
-		if (electionForm) setRunVoteError(electionForm, result.error);
 		updateResultDisplay(resultContainer, null, result.error);
 	}
 }
