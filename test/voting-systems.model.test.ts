@@ -10,6 +10,41 @@ function sampleSystem(): VotingSystem {
 	]);
 }
 
+describe("hasVeto", () => {
+
+	test("identifies veto and a non-veto", () => {
+		const system = sampleSystem();
+		expect(system.getQuota()).to.equal(3);
+
+		expect(system.hasVeto("alice")).to.deep.equal({ ok: true, value: true });
+		expect(system.hasVeto("bob")).to.deep.equal({ ok: true, value: false });
+
+		system.addPlayer(new Player("mat", "Mat", 2));
+		expect(system.hasVeto("alice")).to.deep.equal({ ok: true, value: false });
+		expect(system.hasVeto("mat")).to.deep.equal({ ok: true, value: false });
+
+		system.addPlayer(new Player("ben", "Ben", 2), 8);
+		expect(system.getTotalVotes()).to.equal(9);
+		expect(system.hasVeto("alice")).to.deep.equal({ ok: true, value: true });
+		expect(system.hasVeto("bob")).to.deep.equal({ ok: true, value: true });
+		expect(system.hasVeto("mat")).to.deep.equal({ ok: true, value: true });
+		expect(system.hasVeto("ben")).to.deep.equal({ ok: true, value: true });
+
+		system.changeSettings(7, 0);
+		expect(system.hasVeto("alice")).to.deep.equal({ ok: true, value: true });
+		expect(system.hasVeto("bob")).to.deep.equal({ ok: true, value: false });
+		expect(system.hasVeto("mat")).to.deep.equal({ ok: true, value: false });
+		expect(system.hasVeto("ben")).to.deep.equal({ ok: true, value: false });
+	});
+
+	test("reports an error for an unknown player's veto status", () => {
+		expect(sampleSystem().hasVeto("nobody")).to.deep.equal({
+			ok: false,
+			error: "Player not present in the VotingSystem",
+		});
+	});
+});
+
 describe("Player", () => {
 	test("stores and returns its id, name, and weight", () => {
 		const player = new Player("alice", "Alice", 3);

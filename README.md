@@ -124,6 +124,13 @@ They also brought up questions about how voters would be identified. I said that
 #### Error Criteria
 * Given a tie, when the Borda count is run, then no winner is returned.
 
+## Final Design
+
+The final design is cool
+
+## Demo Video
+
+Here is my demo: (https://example.com)
 
 ## Project Specification
 

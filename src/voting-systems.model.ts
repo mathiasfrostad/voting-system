@@ -300,8 +300,16 @@ export class VotingSystem {
         }
     }
 
-    hasVeto () {
+    // determines if the given player id have veto power in this voting system
+    // true if they are required to meet quota
+    // false otherwise
+    hasVeto (id: Player['id']): Result<boolean, string> {
+        const toFind = this.getPlayer(id);
+        if (toFind.ok === false) {
+            return err(toFind.error);
+        }
         
+        return ok(this.totalVotes - toFind.value.getWeight() < this.quota);
     }
 
     banzhafPI () {
