@@ -34,6 +34,12 @@ export interface DictatorResponse {
 	dictator: boolean;
 }
 
+/** Veto status response */
+export interface VetoResponse {
+	id: string;
+	veto: boolean;
+}
+
 /** Election request body */
 export interface ElectionRequest {
 	method: "plurality" | "borda";
@@ -158,6 +164,11 @@ export async function getVoteShare(id: string): Promise<Result<VoteShareResponse
 /** GET /players/:id/dictator - Get dictator status for a player */
 export async function getDictatorStatus(id: string): Promise<Result<DictatorResponse, string>> {
 	return fetchJson<DictatorResponse>(`players/${encodeURIComponent(id)}/dictator`);
+}
+
+/** GET /players/:id/veto - Get veto status for a player */
+export async function getVetoStatus(id: string): Promise<Result<VetoResponse, string>> {
+	return fetchJson<VetoResponse>(`players/${encodeURIComponent(id)}/veto`);
 }
 
 /** POST /elections - Run an election */

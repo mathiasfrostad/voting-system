@@ -16,6 +16,7 @@ export const routes: Route<AppService>[] = [
 	{ method: "DELETE", pattern: "/players/:id", handler: deletePlayer },
 	{ method: "GET", pattern: "/players/:id/share", handler: getVoteShare },
 	{ method: "GET", pattern: "/players/:id/dictator", handler: getDictatorStatus },
+	{ method: "GET", pattern: "/players/:id/veto", handler: getVetoStatus },
 	{ method: "POST", pattern: "/elections", handler: runElection },
 ];
 
@@ -123,6 +124,11 @@ function getVoteShare(request: HttpRequest, service: AppService): HttpResponse {
 function getDictatorStatus(request: HttpRequest, service: AppService): HttpResponse {
 	const result = service.votingSystem.isDictator(request.params.id);
 	return result.ok ? respond(200, { id: request.params.id, dictator: result.value }) : fail(404, result.error);
+}
+
+function getVetoStatus(request: HttpRequest, service: AppService): HttpResponse {
+	const result = service.votingSystem.hasVeto(request.params.id);
+	return result.ok ? respond(200, { id: request.params.id, veto: result.value }) : fail(404, result.error);
 }
 
 function runElection(request: HttpRequest, service: AppService): HttpResponse {

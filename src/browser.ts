@@ -10,6 +10,7 @@ import {
 	deletePlayer,
 	getVoteShare,
 	getDictatorStatus,
+	getVetoStatus,
 	updateSettings,
 	runElection,
 	type PlayerRecord,
@@ -243,7 +244,12 @@ async function onCheckDictator(id: string): Promise<void> {
 }
 
 async function onCheckVeto(id: string): Promise<void> {
-	updateVetoDisplay(id, null, "Not implemented yet");
+	const result = await getVetoStatus(id);
+	if (result.ok) {
+		updateVetoDisplay(id, result.value.veto);
+	} else {
+		updateVetoDisplay(id, null, result.error);
+	}
 }
 
 function onPlayerChoicesChange(playerId: string, newChoices: string[]): void {

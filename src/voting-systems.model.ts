@@ -261,7 +261,7 @@ export class VotingSystem {
         if (toFind.ok === false) {
             return err(toFind.error);
         }
-        return ok(toFind.value.getWeight() >= this.quota && toFind.value.getWeight() >= this.quorum);
+        return ok(toFind.value.getWeight() >= this.quota);
     }
 
     /**
