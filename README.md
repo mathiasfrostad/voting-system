@@ -128,6 +128,9 @@ They also brought up questions about how voters would be identified. I said that
 
 The final design is cool
 
+__Selector-string interpolation__: `playerId` comes from a free-text id field (`src/view/players2.ts:22-26`) with no character restrictions, and is pasted raw between double quotes. An id containing `"` or `]` produces an invalid selector, and `querySelector` will throw an uncaught `SyntaxError`; a crafted id could also match a different element. `CSS.escape(playerId)` (or `document.querySelectorAll(".dictator-result")` + a `dataset` comparison) would be safer.
+
+
 ## Demo Video
 
 Here is my demo: (https://example.com)

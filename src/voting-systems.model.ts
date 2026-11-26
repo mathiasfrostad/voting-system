@@ -289,12 +289,15 @@ export class VotingSystem {
             if (ballots.size === 0) {
                 return err("No ballots to count");
             }
-            if (method !== "plurality") {
-                return err("Voting method is not implemented: " + method);
-            }
 
             const preferenceTable = makePreferenceTable(this, ballots, allowedChoices);
-            return ok(plurality(preferenceTable, allowedChoices, this.quota));
+            switch (method) {
+                case "plurality":
+                    return ok(plurality(preferenceTable, allowedChoices, this.quota));
+
+                case "borda":
+                    return ok(borda(preferenceTable, allowedChoices, this.quota));
+            }
         } catch (error) {
             return err(error instanceof Error ? error.message : String(error));
         }
@@ -434,10 +437,11 @@ function plurality (preferenceTable: PreferenceTable, allowedChoices: Ballot, qu
         totals.set(choice, 0);
     }
     for (const [key, column] of preferenceTable) {
-        if (!isAllowed(column.ballot, allowedChoices)) {
+        const ballot: string[] = column.ballot;
+        if (!isAllowed(ballot, allowedChoices)) {
             throw new Error("Invalid ballot found");
         }
-        const firstChoice = column.ballot[0];
+        const firstChoice = ballot[0];
         let tally = totals.get(firstChoice) ?? 0;
         totals.set(firstChoice, tally + column.count);
     }
@@ -471,7 +475,7 @@ function plurality (preferenceTable: PreferenceTable, allowedChoices: Ballot, qu
  * 
  * @returns {string} the winner of the election
  */
-function condorcet (preferenceTable: PreferenceTable, allowedChoices: Ballot): string {
+function condorcet (preferenceTable: PreferenceTable, allowedChoices: Ballot, quota: number): string {
     return '';
 }
 
@@ -482,8 +486,45 @@ function condorcet (preferenceTable: PreferenceTable, allowedChoices: Ballot): s
  * 
  * @returns {string} the winner of the election
  */
-function borda (preferenceTable: PreferenceTable, allowedChoices: Ballot): string {
-    return '';
+function borda (preferenceTable: PreferenceTable, allowedChoices: Ballot, quota: number): string {
+     const totals = new Map<string,number>();
+    for (const choice of allowedChoices) {
+        totals.set(choice, 0);
+    }
+    for (const [key, column] of preferenceTable) {
+        const ballot: string[] = column.ballot;
+        
+        if (!isAllowed(ballot, allowedChoices)) {
+            throw new Error("Invalid ballot found");
+        }
+        for (let i=0; i<ballot.length; i++) {
+            const choice = ballot
+        }
+        const firstChoice = ballot[0];
+        let tally = totals.get(firstChoice) ?? 0;
+        totals.set(firstChoice, tally + column.count);
+    }
+    let winner: string | undefined;
+    let max = -1;
+    let tied = false;
+
+    for (const [choice, tally] of totals) {
+        if (tally > max) {
+            max = tally;
+            winner = choice;
+            tied = false;
+        } else if (tally === max) {
+            tied = true;
+        }
+    }
+    if (tied || winner === undefined) {
+        throw new Error("Tie");
+    }
+    if (allowedChoices.length === 2 && max < quota) {
+        throw new Error("Quota not met");
+    }
+
+    return winner;
 }
 
 /**
@@ -493,6 +534,6 @@ function borda (preferenceTable: PreferenceTable, allowedChoices: Ballot): strin
  * 
  * @returns {string} the winner of the election
  */
-function irv (preferenceTable: PreferenceTable, allowedChoices: Ballot): string {
+function irv (preferenceTable: PreferenceTable, allowedChoices: Ballot, quota: number): string {
     return '';
 }
