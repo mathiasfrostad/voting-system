@@ -106,13 +106,14 @@ runVoteBtn.value = "Run Vote";
 runVoteBtn.addEventListener("click", () => {
 const method = methodSelect.value;
 const ballots: Record<string, string[]> = {};
-playerChoices.forEach((choices, playerId) => {
+players.forEach((player) => {
 // Skip abstaining players
-if (playerAbstain.get(playerId) === true) {
+if (playerAbstain.get(player.id) === true) {
 return;
 }
+const choices = playerChoices.get(player.id) ?? currentAllowedChoices;
 if (choices.length > 0) {
-ballots[playerId] = choices;
+ballots[player.id] = choices;
 }
 });
 onRunVote(method, ballots, currentAllowedChoices);

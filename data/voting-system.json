@@ -2,15 +2,20 @@
   "players": [
     {
       "id": "1",
-      "name": "1",
-      "weight": 1
+      "name": "Mat",
+      "weight": 7
+    },
+    {
+      "id": "2",
+      "name": "Ben",
+      "weight": 4
     },
     {
       "id": "3",
-      "name": "3",
-      "weight": 3
+      "name": "Joe",
+      "weight": 5
     }
   ],
-  "quota": 3,
+  "quota": 9,
   "quorum": 0
 }
