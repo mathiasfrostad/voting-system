@@ -3,14 +3,14 @@
     {
       "id": "1",
       "name": "1",
-      "weight": 3
+      "weight": 1
     },
     {
-      "id": "mat",
-      "name": "mat",
-      "weight": 4
+      "id": "3",
+      "name": "3",
+      "weight": 3
     }
   ],
-  "quota": 4,
+  "quota": 3,
   "quorum": 0
 }

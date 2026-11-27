@@ -155,7 +155,7 @@ class VotingSystemPage {
 		const form = createEditPlayerForm(
 			player,
 			(id, name, weight, quota, quorum) => void this.updatePlayer(form, id, name, weight, quota, quorum),
-			(id, quota, quorum) => void this.removePlayer(id, quota, quorum),
+			(id, quota, quorum) => void this.removePlayer(form, id, quota, quorum),
 			() => {
 				this.dismissEditError?.();
 				this.renderPlayers();
@@ -188,13 +188,15 @@ class VotingSystemPage {
 		this.renderElectionForm();
 	}
 
-	private async removePlayer(id: string, quota?: number, quorum?: number): Promise<void> {
+	private async removePlayer(form: HTMLFormElement, id: string, quota?: number, quorum?: number): Promise<void> {
 		if (!confirm(`Delete player ${id}?`)) return;
+		setEditPlayerError(form, null);
 		const result = await deletePlayer(id, quota, quorum);
 		if (!result.ok) {
-			this.showPageError(`Could not delete player: ${result.error}`);
+			setEditPlayerError(form, `Could not delete player: ${result.error}`);
 			return;
 		}
+		this.dismissEditError?.();
 		this.playerChoices.delete(id);
 		this.playerAbstain.delete(id);
 		removePlayerElement(id);

@@ -263,14 +263,11 @@ export function setEditPlayerError(form: HTMLFormElement, error: string | null):
 
 /** Clears an edit error when a click happens outside that player's list item. */
 export function clearEditPlayerErrorOnClickAway(item: HTMLLIElement, form: HTMLFormElement): () => void {
-	let removeHandler = (): void => {};
 	const onClickAway = (event: MouseEvent): void => {
 		if (event.target instanceof Node && !item.contains(event.target)) {
 			setEditPlayerError(form, null);
-			removeHandler();
 		}
 	};
 	document.addEventListener("click", onClickAway);
-	removeHandler = (): void => document.removeEventListener("click", onClickAway);
-	return removeHandler;
+	return (): void => document.removeEventListener("click", onClickAway);
 }

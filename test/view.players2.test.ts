@@ -27,6 +27,22 @@ describe("add-player form validation", () => {
 });
 
 describe("edit-player error dismissal", () => {
+	test("delete action passes replacement settings to its callback", () => {
+		const onDelete = vi.fn();
+		const form = createEditPlayerForm(
+			{ id: "alice", name: "Alice", weight: 3 },
+			() => {},
+			onDelete,
+			() => {},
+		);
+		const quota = form.querySelector('input[name="quota"]') as HTMLInputElement;
+		quota.value = "2";
+
+		(form.querySelector('input[value="Delete"]') as HTMLInputElement).click();
+
+		expect(onDelete).toHaveBeenCalledWith("alice", 2, undefined);
+	});
+
 	test("cancel invokes the page callback", () => {
 		const onCancel = vi.fn();
 		const form = createEditPlayerForm(
