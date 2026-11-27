@@ -1,11 +1,5 @@
 {
-  "players": [
-    {
-      "id": "2",
-      "name": "Mat",
-      "weight": 4
-    }
-  ],
-  "quota": 3,
+  "players": [],
+  "quota": 0,
   "quorum": 0
 }

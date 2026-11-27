@@ -2,6 +2,8 @@
 # pnpm-lock.yaml
 
 data/
+data/voting-system.json
+voting-system.json
 
 # compiled resources
 dist/

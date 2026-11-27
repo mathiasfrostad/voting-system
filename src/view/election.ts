@@ -7,144 +7,153 @@ import { createResultDisplay } from "./results";
 
 /** Creates the "Run A Vote" form element */
 export function createElectionForm(
-	allowedChoices: string[],
-	onAddChoice: (choice: string) => void,
-	onRemoveChoice: (choice: string) => void,
-	onRunVote: (method: string, ballots: Record<string, string[]>, allowedChoices: string[]) => void,
-	players: PlayerRecord[],
-	playerChoices: Map<string, string[]>,
-	playerAbstain: Map<string, boolean>
+allowedChoices: string[],
+onAddChoice: (choice: string) => void,
+onRemoveChoice: (choice: string) => void,
+onRunVote: (method: string, ballots: Record<string, string[]>, allowedChoices: string[]) => void,
+players: PlayerRecord[],
+playerChoices: Map<string, string[]>,
+playerAbstain: Map<string, boolean>
 ): HTMLDivElement {
-	const container = document.createElement("div");
-	container.className = "module";
+const container = document.createElement("div");
+container.className = "module";
 
-	const form = document.createElement("form");
+const form = document.createElement("form");
 
-	// Method selector
-	const methodDiv = document.createElement("div");
-	const methodLabel = document.createElement("label");
-	methodLabel.textContent = "Method";
-	const methodSelect = document.createElement("select");
-	["plurality", "borda"].forEach((method) => {
-		const option = document.createElement("option");
-		option.value = method;
-		option.textContent = method.charAt(0).toUpperCase() + method.slice(1);
-		methodSelect.appendChild(option);
-	});
-	methodDiv.appendChild(methodLabel);
-	methodDiv.appendChild(methodSelect);
-	form.appendChild(methodDiv);
+// Method selector
+const methodDiv = document.createElement("div");
+const methodLabel = document.createElement("label");
+methodLabel.textContent = "Method";
+const methodSelect = document.createElement("select");
+["plurality", "borda"].forEach((method) => {
+const option = document.createElement("option");
+option.value = method;
+option.textContent = method.charAt(0).toUpperCase() + method.slice(1);
+methodSelect.appendChild(option);
+});
+methodDiv.appendChild(methodLabel);
+methodDiv.appendChild(methodSelect);
+form.appendChild(methodDiv);
 
-	// Allowed choices fieldset
-	const choicesFieldset = document.createElement("fieldset");
-	const choicesLegend = document.createElement("legend");
-	choicesLegend.textContent = "Allowed Choices";
-	choicesFieldset.appendChild(choicesLegend);
+// Allowed choices fieldset
+const choicesFieldset = document.createElement("fieldset");
+const choicesLegend = document.createElement("legend");
+choicesLegend.textContent = "Allowed Choices";
+choicesFieldset.appendChild(choicesLegend);
 
-	const choicesModule = document.createElement("div");
-	choicesModule.className = "module";
+const choicesModule = document.createElement("div");
+choicesModule.className = "module";
 
-	const choicesDiv = document.createElement("div");
-	choicesDiv.className = "choices";
-	const ol = document.createElement("ol");
-	allowedChoices.forEach((choice) => {
-		const li = document.createElement("li");
-		li.textContent = choice;
-		const removeBtn = document.createElement("button");
-		removeBtn.type = "button";
-		removeBtn.textContent = "×";
-		removeBtn.className = "remove-choice-btn";
-		removeBtn.addEventListener("click", () => onRemoveChoice(choice));
-		li.appendChild(removeBtn);
-		ol.appendChild(li);
-	});
-	choicesDiv.appendChild(ol);
-	choicesModule.appendChild(choicesDiv);
-	choicesFieldset.appendChild(choicesModule);
+const choicesDiv = document.createElement("div");
+choicesDiv.className = "choices";
+const ol = document.createElement("ol");
+allowedChoices.forEach((choice) => {
+const li = document.createElement("li");
+li.textContent = choice;
+const removeBtn = document.createElement("button");
+removeBtn.type = "button";
+removeBtn.textContent = "×";
+removeBtn.className = "remove-choice-btn";
+removeBtn.addEventListener("click", () => onRemoveChoice(choice));
+li.appendChild(removeBtn);
+ol.appendChild(li);
+});
+choicesDiv.appendChild(ol);
+choicesModule.appendChild(choicesDiv);
+choicesFieldset.appendChild(choicesModule);
 
-	// Add choice input
-	const addChoiceDiv = document.createElement("div");
-	const addChoiceLabel = document.createElement("label");
-	addChoiceLabel.textContent = "choice:";
-	const addChoiceInput = document.createElement("input");
-	addChoiceInput.type = "text";
-	addChoiceInput.className = "add-choice-input";
-	const addChoiceBtn = document.createElement("input");
-	addChoiceBtn.type = "button";
-	addChoiceBtn.value = "add choice";
-	addChoiceBtn.addEventListener("click", () => {
-		const choice = addChoiceInput.value.trim();
-		if (choice) {
-			onAddChoice(choice);
-			addChoiceInput.value = "";
-		}
-	});
-	addChoiceDiv.appendChild(addChoiceLabel);
-	addChoiceDiv.appendChild(addChoiceInput);
-	addChoiceDiv.appendChild(addChoiceBtn);
-	choicesFieldset.appendChild(addChoiceDiv);
+// Add choice input
+const addChoiceDiv = document.createElement("div");
+const addChoiceLabel = document.createElement("label");
+addChoiceLabel.textContent = "choice:";
+const addChoiceInput = document.createElement("input");
+addChoiceInput.type = "text";
+addChoiceInput.className = "add-choice-input";
 
-	form.appendChild(choicesFieldset);
+const handleAddChoice = () => {
+const choice = addChoiceInput.value.trim();
+if (choice) {
+onAddChoice(choice);
+addChoiceInput.value = "";
+}
+};
 
-	// Run vote button
-	const runVoteDiv = document.createElement("div");
-	runVoteDiv.className = "vote-actions";
-	const runVoteBtn = document.createElement("input");
-	runVoteBtn.type = "button";
-	runVoteBtn.value = "Run Vote";
-	runVoteBtn.addEventListener("click", () => {
-		const method = methodSelect.value;
-		const ballots: Record<string, string[]> = {};
-		playerChoices.forEach((choices, playerId) => {
-			// Skip abstaining players
-			if (playerAbstain.get(playerId) === true) {
-				return;
-			}
-			if (choices.length > 0) {
-				ballots[playerId] = choices;
-			}
-		});
-		onRunVote(method, ballots, allowedChoices);
-	});
-	runVoteDiv.appendChild(runVoteBtn);
+const addChoiceBtn = document.createElement("input");
+addChoiceBtn.type = "button";
+addChoiceBtn.value = "add choice";
+addChoiceBtn.addEventListener("click", handleAddChoice);
+addChoiceInput.addEventListener("keydown", (event) => {
+if (event.key === "Enter") {
+event.preventDefault();
+handleAddChoice();
+}
+});
+addChoiceDiv.appendChild(addChoiceLabel);
+addChoiceDiv.appendChild(addChoiceInput);
+addChoiceDiv.appendChild(addChoiceBtn);
+choicesFieldset.appendChild(addChoiceDiv);
 
-	const resultSection = document.createElement("section");
-	resultSection.className = "vote-result-section";
-	const resultHeading = document.createElement("h3");
-	resultHeading.textContent = "Result";
-	resultSection.appendChild(resultHeading);
-	const resultContainer = document.createElement("div");
-	resultContainer.className = "result-container";
-	resultContainer.appendChild(createResultDisplay());
-	resultSection.appendChild(resultContainer);
-	runVoteDiv.appendChild(resultSection);
+form.appendChild(choicesFieldset);
 
-	form.appendChild(runVoteDiv);
-	container.appendChild(form);
+// Run vote button
+const runVoteDiv = document.createElement("div");
+runVoteDiv.className = "vote-actions";
+const runVoteBtn = document.createElement("input");
+runVoteBtn.type = "button";
+runVoteBtn.value = "Run Vote";
+runVoteBtn.addEventListener("click", () => {
+const method = methodSelect.value;
+const ballots: Record<string, string[]> = {};
+playerChoices.forEach((choices, playerId) => {
+// Skip abstaining players
+if (playerAbstain.get(playerId) === true) {
+return;
+}
+if (choices.length > 0) {
+ballots[playerId] = choices;
+}
+});
+onRunVote(method, ballots, allowedChoices);
+});
+runVoteDiv.appendChild(runVoteBtn);
 
-	// Store references for later updates
-	(container as any).__choicesOl = ol;
-	(container as any).__resultContainer = resultContainer;
+const resultSection = document.createElement("section");
+resultSection.className = "vote-result-section";
+const resultHeading = document.createElement("h3");
+resultHeading.textContent = "Result";
+resultSection.appendChild(resultHeading);
+const resultContainer = document.createElement("div");
+resultContainer.className = "result-container";
+resultContainer.appendChild(createResultDisplay());
+resultSection.appendChild(resultContainer);
+runVoteDiv.appendChild(resultSection);
 
-	return container;
+form.appendChild(runVoteDiv);
+container.appendChild(form);
+
+// Store references for later updates
+(container as any).__choicesOl = ol;
+(container as any).__resultContainer = resultContainer;
+
+return container;
 }
 
 
 /** Updates the allowed choices list in the election form */
 export function updateAllowedChoices(container: HTMLDivElement, choices: string[], onRemoveChoice: (choice: string) => void): void {
-	const ol = (container as any).__choicesOl as HTMLOListElement;
-	if (ol) {
-		ol.innerHTML = "";
-		choices.forEach((choice) => {
-			const li = document.createElement("li");
-			li.textContent = choice;
-			const removeBtn = document.createElement("button");
-			removeBtn.type = "button";
-			removeBtn.textContent = "×";
-			removeBtn.className = "remove-choice-btn";
-			removeBtn.addEventListener("click", () => onRemoveChoice(choice));
-			li.appendChild(removeBtn);
-			ol.appendChild(li);
-		});
-	}
+const ol = (container as any).__choicesOl as HTMLOListElement;
+if (ol) {
+ol.innerHTML = "";
+choices.forEach((choice) => {
+const li = document.createElement("li");
+li.textContent = choice;
+const removeBtn = document.createElement("button");
+removeBtn.type = "button";
+removeBtn.textContent = "×";
+removeBtn.className = "remove-choice-btn";
+removeBtn.addEventListener("click", () => onRemoveChoice(choice));
+li.appendChild(removeBtn);
+ol.appendChild(li);
+});
+}
 }
