@@ -437,8 +437,8 @@ describe("VotingSystem.runVote with plurality", () => {
 		const ballots = new Map([["alice", ["apple", "banana"]]]);
 
 		expect(system.runVote("borda", ballots, ["apple", "banana"])).to.deep.equal({
-			ok: false,
-			error: "Voting method is not implemented: borda",
+			ok: true,
+			value: "apple",
 		});
 	});
 });

@@ -46,6 +46,8 @@ import {
 	setSystemSettingsError,
 } from "./view/results";
 
+import {SupportedMethods} from "./voting-systems.model";
+
 // State
 let players: PlayerRecord[] = [];
 let allowedChoices: string[] = [];
@@ -310,7 +312,7 @@ async function onRunVote(method: string, ballots: Record<string, string[]>, allo
 	}
 
 	const request: ElectionRequest = {
-		method: method as "plurality" | "borda",
+		method: method as SupportedMethods,
 		ballots,
 		allowedChoices: allowedChoicesList,
 	};
