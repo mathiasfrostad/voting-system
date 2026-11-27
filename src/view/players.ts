@@ -1,4 +1,4 @@
-// /* GENAI DISCLOSURE: this file contains code generated AI */
+// /* GENAI DISCLOSURE: this file contains code generated with AI */
 /**
  * View functions for rendering players list and player details.
  * Pure functions that take data and return DOM elements or HTML strings.
