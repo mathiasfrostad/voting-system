@@ -433,9 +433,9 @@ function isAllowed (ballot: Ballot, allowedChoices: Ballot): boolean {
  */
 function plurality (preferenceTable: PreferenceTable, allowedChoices: Ballot, quota: number): string {
     const totals = new Map<string,number>();
-    for (const choice of allowedChoices) {
-        totals.set(choice, 0);
-    }
+    // for (const choice of allowedChoices) { 
+    //     totals.set(choice, 0);
+    // }
     for (const [key, column] of preferenceTable) {
         const ballot: string[] = column.ballot;
         if (!isAllowed(ballot, allowedChoices)) {
@@ -487,10 +487,8 @@ function condorcet (preferenceTable: PreferenceTable, allowedChoices: Ballot, qu
  * @returns {string} the winner of the election
  */
 function borda (preferenceTable: PreferenceTable, allowedChoices: Ballot, quota: number): string {
-     const totals = new Map<string,number>();
-    for (const choice of allowedChoices) {
-        totals.set(choice, 0);
-    }
+    const totals = new Map<string,number>();
+
     for (const [key, column] of preferenceTable) {
         const ballot: string[] = column.ballot;
         
@@ -498,11 +496,11 @@ function borda (preferenceTable: PreferenceTable, allowedChoices: Ballot, quota:
             throw new Error("Invalid ballot found");
         }
         for (let i=0; i<ballot.length; i++) {
-            const choice = ballot
+            const choice = ballot[i];
+            const tally = totals.get(choice) ?? 0;
+            const points = ballot.length - i;
+            totals.set(choice, tally + column.count*points);
         }
-        const firstChoice = ballot[0];
-        let tally = totals.get(firstChoice) ?? 0;
-        totals.set(firstChoice, tally + column.count);
     }
     let winner: string | undefined;
     let max = -1;
