@@ -472,3 +472,13 @@ tbody > tr:nth-of-type(even) {
 #election-container .module fieldset {
   margin: 1rem 0;
 }
+
+#app-status:empty {
+    display: none;
+}
+
+#app-status,
+.add-player-error {
+    color: #b00020;
+    font-weight: bold;
+}

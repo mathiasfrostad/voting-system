@@ -95,17 +95,26 @@ Returns whether the player can pass a resolution alone under the current quota a
 * Errors:
     * `404` `{ error: "Player not present in the VotingSystem" }` when no player has that id.
 
+### GET /players/:id/veto
+
+Returns whether the player has veto power: without that player's voting weight, the remaining votes cannot reach quota.
+
+* Parameters: `id` (path), the player's identifier.
+* Success: `200` with `{ id: string, veto: boolean }`.
+* Errors:
+    * `404` `{ error: "Player not present in the VotingSystem" }` when no player has that id.
+
 ## Elections
 
 ### POST /elections
 
-Runs a plurality election. Ballots are keyed by player id; only the first-ranked choice contributes to the tally. Quorum is always required. For exactly two allowed choices, the leading choice must also receive at least the system quota.
+Runs an election using the requested method (`plurality` or `borda`). Ballots are keyed by player id and must rank each allowed choice exactly once. Plurality counts weighted first choices; Borda awards points according to rank, from the number of choices for first place down to one point for last place. Quorum is always required. For exactly two allowed choices, the implementation also checks the leading tally against the system quota (for Borda, this tally is the Borda score).
 
 * Parameters: none.
-* Body: `{ method: "plurality", ballots: Record<string, string[]>, allowedChoices: string[] }`. Every ballot must rank each allowed choice exactly once.
+* Body: `{ method: "plurality" | "borda", ballots: Record<string, string[]>, allowedChoices: string[] }`. Every ballot must rank each allowed choice exactly once.
 * Success: `200` with `{ winner: string }`.
 * Errors:
-    * `400` `{ error: string }` when the request body is malformed, choices are empty or duplicated, a ballot is malformed or contains an invalid choice set, a voter id is unknown, quorum is not met, two-choice quota is not met, the election ties, or no ballots were submitted.
+    * `400` `{ error: string }` when the request body is malformed, choices are empty or duplicated, a ballot is malformed or contains an invalid choice set, a voter id is unknown, quorum is not met, two-choice quota is not met, the election ties, or no ballots were submitted. A tie for either supported method returns this error rather than a winner.
 
 ## Other
 

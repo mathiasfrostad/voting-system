@@ -444,6 +444,13 @@ describe("VotingSystem.runVote with plurality", () => {
 });
 
 describe("VotingSystem.runVote with borda", () => {
+	test("accepts a valid one-choice ballot", () => {
+		const system = new VotingSystem([new Player("alice", "Alice", 1)]);
+		const ballots = new Map([["alice", ["only"]]]);
+
+		expect(system.runVote("borda", ballots, ["only"])).to.deep.equal({ ok: true, value: "only" });
+	});
+
 	test("selects the option with the greatest weighted Borda score", () => {
 		const system = sampleSystem(); // alice: 3, bob: 2
 		// alice (3 votes): apple > banana > cherry (3, 2, 1 points)

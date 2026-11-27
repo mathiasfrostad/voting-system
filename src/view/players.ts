@@ -30,7 +30,7 @@ export function createPlayerElement(
 	details.className = "dropdown";
 
 	const summary = document.createElement("summary");
-	summary.innerHTML = `<b>${escapeHtml(player.name)}</b>  id: ${player.id}  weight: ${player.weight}`;
+	summary.innerHTML = `<b>${escapeHtml(player.name)}</b>  id: ${escapeHtml(player.id)}  weight: ${player.weight}`;
 	details.appendChild(summary);
 
 	const menu = document.createElement("ul");

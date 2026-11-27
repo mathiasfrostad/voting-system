@@ -110,6 +110,22 @@ describe("Story 3: vote share and dictator check", () => {
 	});
 });
 
+describe("Story 7: veto power", () => {
+	test("returns veto status for a member", async () => {
+		const service = await newService();
+		await addAliceAndBob(service);
+		const response = await call(service, "GET", "/players/alice/veto");
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal({ id: "alice", veto: true });
+	});
+
+	test("returns 404 with an error body for an unknown member", async () => {
+		const response = await call(await newService(), "GET", "/players/missing/veto");
+		expect(response.status).to.equal(404);
+		expect(response.body).to.have.property("error").that.is.a("string");
+	});
+});
+
 describe("Story 4: run plurality election", () => {
 	test("returns the weighted first-choice winner", async () => {
 		const service = await newService();
@@ -152,6 +168,37 @@ describe("Story 4: run plurality election", () => {
 		});
 		expect(quorum.status).to.equal(400);
 		expect(quorum.body).to.have.property("error");
+	});
+});
+
+describe("Story 8: Borda count", () => {
+	test("returns the Borda winner", async () => {
+		const service = await newService();
+		await call(service, "POST", "/players", { id: "alice", name: "Alice", weight: 3 });
+		await call(service, "POST", "/players", { id: "bob", name: "Bob", weight: 2, quota: 4 });
+		const response = await call(service, "POST", "/elections", {
+			method: "borda",
+			ballots: {
+				alice: ["apple", "banana", "cherry"],
+				bob: ["banana", "cherry", "apple"],
+			},
+			allowedChoices: ["apple", "banana", "cherry"],
+		});
+		expect(response.status).to.equal(200);
+		expect(response.body).to.deep.equal({ winner: "banana" });
+	});
+
+	test("returns 4xx with an error body when the Borda count ties", async () => {
+		const service = await newService();
+		await call(service, "POST", "/players", { id: "alice", name: "Alice", weight: 2 });
+		await call(service, "POST", "/players", { id: "bob", name: "Bob", weight: 2 });
+		const response = await call(service, "POST", "/elections", {
+			method: "borda",
+			ballots: { alice: ["yes", "no"], bob: ["no", "yes"] },
+			allowedChoices: ["yes", "no"],
+		});
+		expect(response.status).to.equal(400);
+		expect(response.body).to.have.property("error").that.is.a("string");
 	});
 });
 

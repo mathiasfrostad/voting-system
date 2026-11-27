@@ -1,5 +1,16 @@
 {
-  "players": [],
-  "quota": 0,
+  "players": [
+    {
+      "id": "1",
+      "name": "1",
+      "weight": 3
+    },
+    {
+      "id": "mat",
+      "name": "mat",
+      "weight": 4
+    }
+  ],
+  "quota": 4,
   "quorum": 0
 }

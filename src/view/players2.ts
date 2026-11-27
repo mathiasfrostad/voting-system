@@ -85,26 +85,48 @@ export function createAddPlayerForm(
 	const submitBtn = document.createElement("input");
 	submitBtn.type = "button";
 	submitBtn.value = "add +";
+	const errorText = document.createElement("span");
+	errorText.className = "add-player-error";
+	errorText.setAttribute("role", "alert");
 	submitBtn.addEventListener("click", () => {
+		errorText.textContent = "";
 		const id = idInput.value.trim();
 		const name = nameInput.value.trim();
-		const weight = Number.parseInt(weightInput.value, 10);
+		const weight = Number(weightInput.value);
 		const quota = quotaInput.value ? Number.parseInt(quotaInput.value, 10) : undefined;
 		const quorum = quorumInput.value ? Number.parseInt(quorumInput.value, 10) : undefined;
-		if (id && name && !Number.isNaN(weight) && weight > 0) {
-			onSubmit(id, name, weight, quota, quorum);
-			idInput.value = "";
-			nameInput.value = "";
-			weightInput.value = "";
-			quotaInput.value = "";
-			quorumInput.value = "";
+		if (!Number.isInteger(weight) || weight <= 0) {
+			errorText.textContent = "Weight must be a positive whole number.";
+			return;
 		}
+		if (!id || !name) {
+			errorText.textContent = "Enter both an ID and a name.";
+			return;
+		}
+		if ((quota !== undefined && !Number.isInteger(quota)) || (quorum !== undefined && !Number.isInteger(quorum))) {
+			errorText.textContent = "Quota and quorum must be whole numbers.";
+			return;
+		}
+		onSubmit(id, name, weight, quota, quorum);
+		idInput.value = "";
+		nameInput.value = "";
+		weightInput.value = "";
+		quotaInput.value = "";
+		quorumInput.value = "";
 	});
 	submitDiv.appendChild(submitBtn);
+	submitDiv.appendChild(errorText);
 	fieldset.appendChild(submitDiv);
 
 	form.appendChild(fieldset);
+	(form as HTMLFormElement & { addPlayerError?: HTMLSpanElement }).addPlayerError = errorText;
 	return form;
+}
+
+/** Shows an API error beside the Add Player button. */
+export function setAddPlayerError(form: HTMLFormElement, error: string | null): void {
+	const errorText = (form as HTMLFormElement & { addPlayerError?: HTMLSpanElement }).addPlayerError;
+	if (errorText) errorText.textContent = error ?? "";
 }
 
 /** Creates an "Edit Player" form element */
@@ -119,6 +141,12 @@ export function createEditPlayerForm(
 	const legend = document.createElement("legend");
 	legend.textContent = `Edit Player: ${player.name}`;
 	fieldset.appendChild(legend);
+
+	const errorText = document.createElement("span");
+	errorText.className = "edit-player-error";
+	errorText.setAttribute("role", "alert");
+	errorText.style.color = "#b00020";
+	fieldset.appendChild(errorText);
 
 	// ID field (hidden, not displayed but included in form data)
 	const idInput = document.createElement("input");
@@ -223,5 +251,26 @@ export function createEditPlayerForm(
 	fieldset.appendChild(buttonDiv);
 
 	form.appendChild(fieldset);
+	(form as HTMLFormElement & { editPlayerError?: HTMLSpanElement }).editPlayerError = errorText;
 	return form;
+}
+
+/** Shows an API error inside the corresponding Edit Player form. */
+export function setEditPlayerError(form: HTMLFormElement, error: string | null): void {
+	const errorText = (form as HTMLFormElement & { editPlayerError?: HTMLSpanElement }).editPlayerError;
+	if (errorText) errorText.textContent = error ?? "";
+}
+
+/** Clears an edit error when a click happens outside that player's list item. */
+export function clearEditPlayerErrorOnClickAway(item: HTMLLIElement, form: HTMLFormElement): () => void {
+	let removeHandler = (): void => {};
+	const onClickAway = (event: MouseEvent): void => {
+		if (event.target instanceof Node && !item.contains(event.target)) {
+			setEditPlayerError(form, null);
+			removeHandler();
+		}
+	};
+	document.addEventListener("click", onClickAway);
+	removeHandler = (): void => document.removeEventListener("click", onClickAway);
+	return removeHandler;
 }

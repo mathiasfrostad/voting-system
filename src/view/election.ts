@@ -4,6 +4,7 @@
 
 import { PlayerRecord } from "../client/api";
 import { createResultDisplay } from "./results";
+import { SUPPORTED_METHODS } from "../voting-systems.model";
 
 /** Creates the "Run A Vote" form element */
 export function createElectionForm(
@@ -17,6 +18,7 @@ playerAbstain: Map<string, boolean>
 ): HTMLDivElement {
 const container = document.createElement("div");
 container.className = "module";
+let currentAllowedChoices = [...allowedChoices];
 
 const form = document.createElement("form");
 
@@ -25,7 +27,7 @@ const methodDiv = document.createElement("div");
 const methodLabel = document.createElement("label");
 methodLabel.textContent = "Method";
 const methodSelect = document.createElement("select");
-["plurality", "borda"].forEach((method) => {
+SUPPORTED_METHODS.forEach((method) => {
 const option = document.createElement("option");
 option.value = method;
 option.textContent = method.charAt(0).toUpperCase() + method.slice(1);
@@ -113,7 +115,7 @@ if (choices.length > 0) {
 ballots[playerId] = choices;
 }
 });
-onRunVote(method, ballots, allowedChoices);
+onRunVote(method, ballots, currentAllowedChoices);
 });
 runVoteDiv.appendChild(runVoteBtn);
 
@@ -134,6 +136,9 @@ container.appendChild(form);
 // Store references for later updates
 (container as any).__choicesOl = ol;
 (container as any).__resultContainer = resultContainer;
+(container as any).__setAllowedChoices = (choices: string[]) => {
+currentAllowedChoices = [...choices];
+};
 
 return container;
 }
@@ -142,6 +147,8 @@ return container;
 /** Updates the allowed choices list in the election form */
 export function updateAllowedChoices(container: HTMLDivElement, choices: string[], onRemoveChoice: (choice: string) => void): void {
 const ol = (container as any).__choicesOl as HTMLOListElement;
+const setAllowedChoices = (container as any).__setAllowedChoices as ((choices: string[]) => void) | undefined;
+setAllowedChoices?.(choices);
 if (ol) {
 ol.innerHTML = "";
 choices.forEach((choice) => {
