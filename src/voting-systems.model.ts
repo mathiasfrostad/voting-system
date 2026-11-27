@@ -374,6 +374,8 @@ type PreferenceTable = Map<string, PreferenceColumn>;
 
 export type SupportedMethods = "plurality" | "borda" // | "irv" | "condorcet";
 
+export const SUPPORTED_METHODS: ReadonlyArray<SupportedMethods> = ["plurality", "borda"] as const;
+
 /**
  * Makes a preference table based on the votingSystem, ballots, and allowedChoices
  * This method will be strict and fragile for now, perhaps we can make it more felxible later

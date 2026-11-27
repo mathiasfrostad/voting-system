@@ -6,6 +6,7 @@
  */
 
 import { err, ok, Result } from "../result";
+import { SupportedMethods } from "../voting-systems.model";
 
 /** Player as returned by the API */
 export interface PlayerRecord {
@@ -42,7 +43,7 @@ export interface VetoResponse {
 
 /** Election request body */
 export interface ElectionRequest {
-	method: "plurality" | "borda";
+	method: SupportedMethods;
 	ballots: Record<string, string[]>;
 	allowedChoices: string[];
 }

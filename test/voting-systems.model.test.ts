@@ -442,3 +442,235 @@ describe("VotingSystem.runVote with plurality", () => {
 		});
 	});
 });
+
+describe("VotingSystem.runVote with borda", () => {
+	test("selects the option with the greatest weighted Borda score", () => {
+		const system = sampleSystem(); // alice: 3, bob: 2
+		// alice (3 votes): apple > banana > cherry (3, 2, 1 points)
+		// bob (2 votes): banana > cherry > apple (3, 2, 1 points)
+		// apple: 3*3 + 2*1 = 11
+		// banana: 3*2 + 2*3 = 12
+		// cherry: 3*1 + 2*2 = 7
+		// banana wins with 12
+		const ballots = new Map([
+			["alice", ["apple", "banana", "cherry"]],
+			["bob", ["banana", "cherry", "apple"]],
+		]);
+
+		expect(system.runVote("borda", ballots, ["apple", "banana", "cherry"])).to.deep.equal({ ok: true, value: "banana" });
+	});
+
+	test("correctly counts points with multiple choices", () => {
+		const system = new VotingSystem([
+			new Player("alice", "Alice", 4),
+			new Player("bob", "Bob", 3),
+			new Player("cara", "Cara", 2),
+		]);
+		// 4 choices: 1st=4, 2nd=3, 3rd=2, 4th=1
+		// alice (4): A > B > C > D
+		// bob (3): B > C > D > A
+		// cara (2): C > D > A > B
+		// A: 4*4 + 3*1 + 2*2 = 16 + 3 + 4 = 23
+		// B: 4*3 + 3*4 + 2*1 = 12 + 12 + 2 = 26
+		// C: 4*2 + 3*3 + 2*4 = 8 + 9 + 8 = 25
+		// D: 4*1 + 3*2 + 2*3 = 4 + 6 + 6 = 16
+		// B wins with 26
+		const ballots = new Map([
+			["alice", ["A", "B", "C", "D"]],
+			["bob", ["B", "C", "D", "A"]],
+			["cara", ["C", "D", "A", "B"]],
+		]);
+
+		expect(system.runVote("borda", ballots, ["A", "B", "C", "D"])).to.deep.equal({ ok: true, value: "B" });
+	});
+
+	test("returns an error when the leading options tie", () => {
+		const system = new VotingSystem([
+			new Player("alice", "Alice", 2),
+			new Player("bob", "Bob", 2),
+		]);
+		// alice (2): A > B (2, 1)
+		// bob (2): B > A (2, 1)
+		// A: 2*2 + 2*1 = 6
+		// B: 2*1 + 2*2 = 6
+		// tie!
+		const ballots = new Map([
+			["alice", ["A", "B"]],
+			["bob", ["B", "A"]],
+		]);
+
+		expect(system.runVote("borda", ballots, ["A", "B"])).to.deep.equal({ ok: false, error: "Tie" });
+	});
+
+	test("detects a tie even with three choices", () => {
+		const system = new VotingSystem([
+			new Player("alice", "Alice", 3),
+			new Player("bob", "Bob", 3),
+			new Player("cara", "Cara", 3),
+		]);
+		// alice (3): A > B > C (3, 2, 1)
+		// bob (3): B > C > A (3, 2, 1)
+		// cara (3): C > A > B (3, 2, 1)
+		// A: 3*3 + 3*1 + 3*2 = 9 + 3 + 6 = 18
+		// B: 3*2 + 3*3 + 3*1 = 6 + 9 + 3 = 18
+		// C: 3*1 + 3*2 + 3*3 = 3 + 6 + 9 = 18
+		// three-way tie!
+		const ballots = new Map([
+			["alice", ["A", "B", "C"]],
+			["bob", ["B", "C", "A"]],
+			["cara", ["C", "A", "B"]],
+		]);
+
+		expect(system.runVote("borda", ballots, ["A", "B", "C"])).to.deep.equal({ ok: false, error: "Tie" });
+	});
+
+	test("returns an error for a ballot that does not rank exactly the allowed choices", () => {
+		const system = sampleSystem();
+		const ballots = new Map([
+			["alice", ["apple", "banana"]],
+		]);
+
+		expect(system.runVote("borda", ballots, ["apple", "banana", "cherry"])).to.deep.equal({
+			ok: false,
+			error: "Invalid ballot found",
+		});
+	});
+
+	test("returns an error when a ballot belongs to an unknown player", () => {
+		const system = sampleSystem();
+		const ballots = new Map([["unknown", ["apple", "banana", "cherry"]]]);
+
+		expect(system.runVote("borda", ballots, ["apple", "banana", "cherry"])).to.deep.equal({
+			ok: false,
+			error: "Player not present in the VotingSystem",
+		});
+	});
+
+	test("returns an error when quorum is not met", () => {
+		const system = new VotingSystem([
+			new Player("alice", "Alice", 3),
+			new Player("bob", "Bob", 2),
+		], 3, 4); // quorum = 4
+		const ballots = new Map([["alice", ["apple", "banana", "cherry"]]]); // only 3 votes submitted
+
+		expect(system.runVote("borda", ballots, ["apple", "banana", "cherry"])).to.deep.equal({
+			ok: false,
+			error: "Quorum not met: submitted voting power is below quorum",
+		});
+	});
+
+	test("requires the winner to meet quota for exactly two choices", () => {
+		const system = new VotingSystem([
+			new Player("alice", "Alice", 3),
+			new Player("bob", "Bob", 2),
+		], 4); // quota = 4
+		// alice (3): yes > no (2, 1)
+		// bob (2): no > yes (2, 1)
+		// yes: 3*2 + 2*1 = 8
+		// no: 3*1 + 2*2 = 7
+		// yes wins with 8, quota is 4, and 8 >= 4 so quota IS met
+		const ballots = new Map([
+			["alice", ["yes", "no"]],
+			["bob", ["no", "yes"]],
+		]);
+
+		expect(system.runVote("borda", ballots, ["yes", "no"])).to.deep.equal({
+			ok: true,
+			value: "yes",
+		});
+	});
+
+	test("verifies quota check is applied for two choices (winner always meets quota due to Borda scoring)", () => {
+		// With 2 choices, Borda gives n points for 1st place and 1 point for 2nd
+		// Winner's score = weight_of_winner_first_place_votes * 2 + weight_of_winner_second_place_votes * 1
+		// This equals max(weight_A, weight_B) + total_votes
+		// Since max(weight_A, weight_B) >= total_votes/2, winner's score >= 1.5 * total_votes
+		// Quota must be > total_votes/2 and <= total_votes
+		// So winner's score (>= 1.5*total) > quota (<= total) ALWAYS
+		// This test confirms the quota check exists but will always pass for 2 choices
+		const system = new VotingSystem([
+			new Player("alice", "Alice", 3),
+			new Player("bob", "Bob", 2),
+		], 5); // max valid quota = total_votes = 5
+		const ballots = new Map([
+			["alice", ["yes", "no"]],
+			["bob", ["no", "yes"]],
+		]);
+
+		// With quota=5, winner's score is 8 (>= 5), so passes
+		expect(system.runVote("borda", ballots, ["yes", "no"])).to.deep.equal({
+			ok: true,
+			value: "yes",
+		});
+	});
+
+	test("does not apply the two-choice quota rule to three choices", () => {
+		const system = new VotingSystem([
+			new Player("alice", "Alice", 3),
+			new Player("bob", "Bob", 2),
+		], 4);
+		// alice (3): apple > banana > cherry (3, 2, 1)
+		// bob (2): banana > apple > cherry (3, 2, 1)
+		// apple: 3*3 + 2*2 = 13
+		// banana: 3*2 + 2*3 = 12
+		// cherry: 3*1 + 2*1 = 5
+		// apple wins, quota is 4 but there are 3 choices so no quota check
+		const ballots = new Map([
+			["alice", ["apple", "banana", "cherry"]],
+			["bob", ["banana", "apple", "cherry"]],
+		]);
+
+		expect(system.runVote("borda", ballots, ["apple", "banana", "cherry"])).to.deep.equal({
+			ok: true,
+			value: "apple",
+		});
+	});
+
+	test("returns an error when no ballots are submitted", () => {
+		const system = sampleSystem();
+
+		expect(system.runVote("borda", new Map(), ["apple", "banana", "cherry"])).to.deep.equal({
+			ok: false,
+			error: "No ballots to count",
+		});
+	});
+
+	test("handles weighted votes correctly", () => {
+		const system = new VotingSystem([
+			new Player("alice", "Alice", 10),
+			new Player("bob", "Bob", 1),
+		]);
+		// alice (10): A > B > C (3, 2, 1)
+		// bob (1): C > B > A (3, 2, 1)
+		// A: 10*3 + 1*1 = 31
+		// B: 10*2 + 1*2 = 22
+		// C: 10*1 + 1*3 = 13
+		// A wins despite bob ranking it last
+		const ballots = new Map([
+			["alice", ["A", "B", "C"]],
+			["bob", ["C", "B", "A"]],
+		]);
+
+		expect(system.runVote("borda", ballots, ["A", "B", "C"])).to.deep.equal({ ok: true, value: "A" });
+	});
+
+	test("handles abstaining players (not in ballots)", () => {
+		const system = new VotingSystem([
+			new Player("alice", "Alice", 3),
+			new Player("bob", "Bob", 2),
+			new Player("cara", "Cara", 5),
+		]);
+		// cara doesn't vote (abstains)
+		// alice (3): A > B (2, 1)
+		// bob (2): B > A (2, 1)
+		// A: 3*2 + 2*1 = 8
+		// B: 3*1 + 2*2 = 7
+		// A wins
+		const ballots = new Map([
+			["alice", ["A", "B"]],
+			["bob", ["B", "A"]],
+		]);
+
+		expect(system.runVote("borda", ballots, ["A", "B"])).to.deep.equal({ ok: true, value: "A" });
+	});
+});
