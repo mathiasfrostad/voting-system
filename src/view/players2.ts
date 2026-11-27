@@ -1,3 +1,4 @@
+// /* GENAI DISCLOSURE: this file contains code generated AI */
 /**
  * View functions for player forms and display updates.
  */

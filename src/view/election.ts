@@ -1,3 +1,4 @@
+// /* GENAI DISCLOSURE: this file contains code generated AI */
 /**
  * View functions for the election/voting section - form and choices.
  */

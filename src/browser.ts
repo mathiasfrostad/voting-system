@@ -1,3 +1,4 @@
+// /* GENAI DISCLOSURE: this file contains code generated AI */
 /** Main frontend application: owns page state and connects the API client to views. */
 
 import {

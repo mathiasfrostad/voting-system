@@ -1,3 +1,4 @@
+// /* GENAI DISCLOSURE: this file contains code generated AI */
 /**
  * API Client - Typed functions for each backend endpoint.
  * Only this code talks to the backend.

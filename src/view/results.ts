@@ -1,3 +1,4 @@
+// /* GENAI DISCLOSURE: this file contains code generated AI */
 /**
  * View functions for preference table and result display.
  */
