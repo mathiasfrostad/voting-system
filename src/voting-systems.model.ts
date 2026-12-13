@@ -478,7 +478,7 @@ function plurality (preferenceTable: PreferenceTable, allowedChoices: Ballot, qu
  * @returns {string} the winner of the election
  */
 function condorcet (preferenceTable: PreferenceTable, allowedChoices: Ballot, quota: number): string {
-    return '';
+    throw new Error("not impelmented yet");
 }
 
 /**
